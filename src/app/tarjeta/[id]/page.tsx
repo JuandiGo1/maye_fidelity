@@ -5,9 +5,11 @@ import { z } from "zod";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import CardStamps from "@/components/CardStamps";
 import { Art, ClubHeader } from "@/components/Brand";
+import { walletConfigurado } from "@/lib/wallet";
 
-async function Contenido({ params }: { params: Promise<{ id: string }> }) {
+async function Contenido({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ wallet?: string }> }) {
   const { id } = await params;
+  const { wallet } = await searchParams;
   if (!z.uuid().safeParse(id).success) notFound();
 
   const sb = supabaseAdmin();
@@ -72,6 +74,17 @@ async function Contenido({ params }: { params: Promise<{ id: string }> }) {
             </div>
           </section>
 
+          {walletConfigurado() && (
+            <section aria-label="Guardar en el celular" className="space-y-2">
+              <a href={`/tarjeta/${id}/wallet`} rel="nofollow" className="btn bg-charcoal text-white">Agregar a Google Wallet</a>
+              {wallet === "error" ? (
+                <p role="alert" className="text-sm font-semibold text-tomato">No pudimos abrir Google Wallet. Intenta de nuevo en un momento.</p>
+              ) : (
+                <p className="text-center text-sm text-charcoal/70">Tu tarjeta quedará en el celular y los sellos se actualizan solos.</p>
+              )}
+            </section>
+          )}
+
           <section className="flex items-center gap-4">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={qr} alt="Código QR de tu tarjeta" width={112} height={112} className="h-28 w-28 shrink-0 rounded-2xl border border-beige bg-white p-1.5" />
@@ -88,7 +101,7 @@ async function Contenido({ params }: { params: Promise<{ id: string }> }) {
   );
 }
 
-export default function Tarjeta(props: { params: Promise<{ id: string }> }) {
+export default function Tarjeta(props: { params: Promise<{ id: string }>; searchParams: Promise<{ wallet?: string }> }) {
   return (
     <Suspense fallback={<p className="p-6 text-center font-display text-lg">Cargando tu tarjeta…</p>}>
       <Contenido {...props} />

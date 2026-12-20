@@ -1,8 +1,10 @@
 "use server";
 
+import { after } from "next/server";
 import { z } from "zod";
 import { getStaff } from "@/lib/staff";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { sincronizarTarjeta } from "@/lib/wallet";
 
 export type Premio = { tier_id: number; sellos: number; nombre: string; opciones: { id: number; producto: string }[] };
 export type Resumen =
@@ -68,7 +70,7 @@ export async function sumarSello(customerId: string): Promise<Resumen & { aviso?
   if (error) { console.error("add_stamp:", error.message); return { ok: false, error: "Error al sumar el sello" }; }
   const r = await resumen(customerId);
   if (!data.ok) return r.ok ? { ...r, aviso: MENSAJES[data.error] ?? "No se pudo sumar" } : r;
-  // Fase 3: aquí se actualiza la tarjeta de Google Wallet
+  after(() => sincronizarTarjeta(customerId)); // actualiza la tarjeta de Google Wallet sin demorar al cajero
   return r.ok ? { ...r, aviso: `Sello sumado (${data.sellos}/10)` } : r;
 }
 
@@ -83,5 +85,6 @@ export async function canjear(customerId: string, optionId: number): Promise<Res
   if (error) { console.error("redeem_reward:", error.message); return { ok: false, error: "Error al canjear" }; }
   const r = await resumen(customerId);
   if (!data.ok) return r.ok ? { ...r, aviso: `No se pudo canjear (${data.error})` } : r;
+  after(() => sincronizarTarjeta(customerId));
   return r.ok ? { ...r, aviso: data.reinicio ? "Premio canjeado. Tarjeta reiniciada" : "Premio canjeado" } : r;
 }
