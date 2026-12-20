@@ -8,10 +8,14 @@ async function Contenido() {
   const staff = await getStaff();
   if (!staff) redirect("/login");
   return (
-    <main>
-      <header className="flex items-center justify-between border-b p-4">
-        <span className="font-semibold">Caja · {staff.nombre}</span>
-        <form action={logout}><button className="text-sm text-neutral-600 underline">Salir</button></form>
+    <main id="contenido">
+      <header className="bg-tomato text-white">
+        <div className="mx-auto flex max-w-md items-center justify-between p-4 md:max-w-xl">
+          <h1 className="font-display text-lg font-semibold md:text-xl">Caja · {staff.nombre}</h1>
+          <form action={logout}>
+            <button className="rounded-full px-3 py-1 text-sm underline hover:bg-white/15 focus-visible:outline-white">Salir</button>
+          </form>
+        </div>
       </header>
       <Scanner />
     </main>
@@ -20,7 +24,7 @@ async function Contenido() {
 
 export default function Caja() {
   return (
-    <Suspense fallback={<p className="p-6 text-center">Cargando…</p>}>
+    <Suspense fallback={<p className="p-6 text-center font-display">Cargando…</p>}>
       <Contenido />
     </Suspense>
   );

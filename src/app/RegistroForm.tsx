@@ -1,55 +1,68 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import { registrar, type RegistroState } from "./actions";
 
-const input = "mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-base";
+const check = "mt-0.5 h-5 w-5 shrink-0 accent-tomato";
 
 export default function RegistroForm() {
   const [state, action, pending] = useActionState<RegistroState, FormData>(registrar, null);
+  const ref = useRef<HTMLFormElement>(null);
   const fe = state?.fieldErrors ?? {};
-  const err = (k: string) => (fe[k] ? <p className="mt-1 text-sm text-red-600">{fe[k]}</p> : null);
+  const v = state?.values ?? {};
+
+  // Al fallar la validación, lleva el foco al primer campo con error.
+  useEffect(() => {
+    if (state?.fieldErrors) ref.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  }, [state]);
+
+  const err = (k: string) =>
+    fe[k] ? <p id={`${k}-error`} className="mt-1 text-sm font-semibold text-tomato">{fe[k]}</p> : null;
+  const a11y = (k: string) => ({ "aria-invalid": fe[k] ? true : undefined, "aria-describedby": fe[k] ? `${k}-error` : undefined });
 
   return (
-    <form action={action} className="space-y-4">
+    // key: repuebla los campos (defaultValue) cuando el servidor devuelve lo que escribió el cliente
+    <form ref={ref} key={state ? JSON.stringify(state.values) : "nuevo"} action={action} className="grid gap-4 md:grid-cols-2">
       <label className="block">
-        <span className="text-sm font-medium">Nombre</span>
-        <input name="nombre" required autoComplete="name" className={input} />
+        <span className="text-sm font-semibold">Nombre</span>
+        <input name="nombre" required autoComplete="name" defaultValue={v.nombre} className="field" {...a11y("nombre")} />
         {err("nombre")}
       </label>
       <label className="block">
-        <span className="text-sm font-medium">Celular</span>
-        <input name="celular" type="tel" inputMode="numeric" required autoComplete="tel" placeholder="3001234567" className={input} />
+        <span className="text-sm font-semibold">Celular</span>
+        <input name="celular" type="tel" inputMode="numeric" required autoComplete="tel" spellCheck={false}
+          placeholder="Ej. 3001234567…" defaultValue={v.celular} className="field" {...a11y("celular")} />
         {err("celular")}
       </label>
       <label className="block">
-        <span className="text-sm font-medium">Correo (opcional)</span>
-        <input name="email" type="email" autoComplete="email" className={input} />
+        <span className="text-sm font-semibold">Correo (opcional)</span>
+        <input name="email" type="email" autoComplete="email" spellCheck={false} defaultValue={v.email} className="field" {...a11y("email")} />
         {err("email")}
       </label>
       <label className="block">
-        <span className="text-sm font-medium">Fecha de cumpleaños</span>
-        <input name="fecha_nacimiento" type="date" required className={input} />
+        <span className="text-sm font-semibold">Fecha de cumpleaños</span>
+        <input name="fecha_nacimiento" type="date" required autoComplete="bday" defaultValue={v.fecha_nacimiento} className="field" {...a11y("fecha_nacimiento")} />
         {err("fecha_nacimiento")}
       </label>
 
-      <label className="flex gap-2 text-sm">
-        <input name="acepta_datos" type="checkbox" required className="mt-1" />
-        <span>
-          Autorizo el tratamiento de mis datos personales para gestionar mi tarjeta de fidelidad, conforme a la Ley 1581 de 2012.
-        </span>
-      </label>
-      {err("acepta_datos")}
-      <label className="flex gap-2 text-sm">
-        <input name="acepta_marketing" type="checkbox" className="mt-1" />
-        <span>Quiero recibir ofertas y mi saludo de cumpleaños.</span>
-      </label>
+      <div className="space-y-3 md:col-span-2">
+        <div>
+          <label className="flex cursor-pointer gap-3 text-sm">
+            <input name="acepta_datos" type="checkbox" required defaultChecked={v.acepta_datos === "on"} className={check} {...a11y("acepta_datos")} />
+            <span>Autorizo el tratamiento de mis datos personales para gestionar mi tarjeta de fidelidad, conforme a la Ley 1581 de 2012.</span>
+          </label>
+          {err("acepta_datos")}
+        </div>
+        <label className="flex cursor-pointer gap-3 text-sm">
+          <input name="acepta_marketing" type="checkbox" defaultChecked={v.acepta_marketing === "on"} className={check} />
+          <span>Quiero recibir ofertas y mi saludo de cumpleaños.</span>
+        </label>
+      </div>
 
-      {state?.error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{state.error}</p>}
-
-      <button disabled={pending} className="w-full rounded-lg bg-red-600 py-3 font-semibold text-white disabled:opacity-60">
-        {pending ? "Registrando…" : "Crear mi tarjeta"}
-      </button>
+      <div className="md:col-span-2" aria-live="polite">
+        {state?.error && <p role="alert" className="mb-4 rounded-2xl bg-tomato/10 p-3 text-sm font-semibold text-tomato">{state.error}</p>}
+        <button disabled={pending} className="btn btn-primary">{pending ? "Registrando…" : "Crear mi tarjeta"}</button>
+      </div>
     </form>
   );
 }

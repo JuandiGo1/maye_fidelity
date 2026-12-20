@@ -32,47 +32,50 @@ export default function Scanner() {
   }, [estado]);
 
   return (
-    <div className="mx-auto max-w-md p-4">
+    <div className="mx-auto max-w-md p-4 md:max-w-xl md:py-8">
       {!estado && (
         <>
-          <div id="lector" className="overflow-hidden rounded-xl" />
+          <div id="lector" role="region" aria-label="Lector de códigos QR" className="overflow-hidden rounded-3xl" />
           <form className="mt-4 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (manual) buscar(manual); }}>
-            <input value={manual} onChange={(e) => setManual(e.target.value)} placeholder="o pega el código" className="flex-1 rounded-lg border px-3 py-2" />
-            <button className="rounded-lg bg-neutral-800 px-4 text-white">Buscar</button>
+            <input value={manual} onChange={(e) => setManual(e.target.value)} aria-label="Código del cliente" placeholder="O pega el código…"
+              autoComplete="off" spellCheck={false} className="field mt-0 min-w-0 flex-1" />
+            <button disabled={pending} className="btn btn-secondary !w-auto px-5">Buscar cliente</button>
           </form>
         </>
       )}
 
-      {estado && !estado.ok && <p className="rounded-lg bg-red-50 p-3 text-red-700">{estado.error}</p>}
+      <div aria-live="polite">
+      {estado && !estado.ok && <p role="alert" className="rounded-2xl bg-tomato/10 p-3 font-semibold text-tomato">{estado.error}</p>}
 
       {estado?.ok && (
         <div className="space-y-4">
-          {estado.aviso && <p className="rounded-lg bg-amber-50 p-3 text-amber-900">{estado.aviso}</p>}
+          {estado.aviso && <p className="rounded-2xl bg-cheese p-3 font-semibold">{estado.aviso}</p>}
           <div>
             <h2 className="text-xl font-bold">{estado.nombre}</h2>
-            <p className="text-neutral-600">{estado.sellos} de 10 sellos</p>
+            <p className="text-charcoal/70">{estado.sellos} de 10 sellos</p>
           </div>
           <button disabled={pending} onClick={() => start(async () => setEstado(await sumarSello(estado.customerId)))}
-            className="w-full rounded-lg bg-red-600 py-4 text-lg font-semibold text-white disabled:opacity-60">
-            Sumar sello
+            className="btn btn-primary !py-4 text-lg">
+            {pending ? "Sumando…" : "Sumar sello"}
           </button>
           {estado.premios.map((p) => (
-            <div key={p.tier_id} className="rounded-lg border p-3">
-              <p className="font-semibold">🎁 Premio disponible ({p.sellos} sellos)</p>
-              <div className="mt-2 grid gap-2">
+            <div key={p.tier_id} className="rounded-3xl border-2 border-cheese bg-white p-3">
+              <p className="font-semibold"><span aria-hidden="true">🎁 </span>Premio disponible ({p.sellos} sellos)</p>
+              <div className="mt-2 grid gap-2 sm:grid-cols-2">
                 {p.opciones.map((o) => (
                   <button key={o.id} disabled={pending}
                     onClick={() => { if (confirm(`¿Canjear ${o.producto}?`)) start(async () => setEstado(await canjear(estado.customerId, o.id))); }}
-                    className="rounded-lg bg-green-600 py-2 text-white disabled:opacity-60">{o.producto}</button>
+                    className="btn btn-secondary !py-2.5">{o.producto}</button>
                 ))}
               </div>
             </div>
           ))}
         </div>
       )}
+      </div>
 
       {estado && (
-        <button onClick={() => setEstado(null)} className="mt-4 w-full rounded-lg border py-3">Siguiente cliente</button>
+        <button onClick={() => setEstado(null)} className="btn btn-tertiary mt-4">Siguiente cliente</button>
       )}
     </div>
   );
