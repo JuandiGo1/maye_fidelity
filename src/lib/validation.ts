@@ -19,6 +19,6 @@ export const registroSchema = z.object({
     const now = new Date();
     return !isNaN(+d) && d < now && now.getFullYear() - d.getFullYear() < 110;
   }, "Fecha de nacimiento inválida"),
-  acepta_datos: z.literal("on", { error: "Debes aceptar el tratamiento de datos" }),
+  acepta_datos: z.literal("on", { error: "Para crear tu tarjeta, acepta el tratamiento de datos personales." }),
   acepta_marketing: z.string().optional(),
 });
