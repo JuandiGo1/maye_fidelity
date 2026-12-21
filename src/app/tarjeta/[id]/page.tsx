@@ -103,6 +103,13 @@ async function Contenido({ params, searchParams }: { params: Promise<{ id: strin
                 <li>Elige <strong>Agregar a pantalla de inicio</strong>.</li>
                 <li>Listo: abre el icono <strong>Club Maye</strong> cuando quieras mostrar tu tarjeta.</li>
               </ol>
+              {walletConfigurado() && (
+                <div className="mt-4 space-y-1">
+                  <a href={`/tarjeta/${id}/wallet`} rel="nofollow" className="btn btn-tertiary">Ver en Google Wallet (web)</a>
+                  <p className="text-center text-xs text-charcoal/70">Opcional: se abre en el navegador con tu cuenta de Google.</p>
+                  {wallet === "error" && <p role="alert" className="text-center text-sm font-semibold text-tomato">No pudimos abrir Google Wallet. Intenta de nuevo en un momento.</p>}
+                </div>
+              )}
             </section>
           )}
 
