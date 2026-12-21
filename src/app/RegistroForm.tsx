@@ -22,7 +22,7 @@ export default function RegistroForm() {
 
   return (
     // key: repuebla los campos (defaultValue) cuando el servidor devuelve lo que escribió el cliente
-    <form ref={ref} key={state ? JSON.stringify(state.values) : "nuevo"} action={action} className="grid gap-4 md:grid-cols-2">
+    <form ref={ref} key={state ? JSON.stringify(state.values) : "nuevo"} action={action} className="grid gap-4 md:grid-cols-2" noValidate>
       <label className="block">
         <span className="text-sm font-semibold">Nombre</span>
         <input name="nombre" required autoComplete="name" defaultValue={v.nombre} className="field" {...a11y("nombre")} />

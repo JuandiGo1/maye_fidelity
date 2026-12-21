@@ -24,7 +24,7 @@ const campos = {
 
 export const registroSchema = z.object({
   ...campos,
-  acepta_datos: z.literal("on", { error: "Debes aceptar el tratamiento de datos" }),
+  acepta_datos: z.literal("on", { error: "Para crear tu tarjeta, acepta el tratamiento de datos personales." }),
 });
 
 /** Edición de un cliente desde el panel (el consentimiento de datos ya se dio al registrarse). */
