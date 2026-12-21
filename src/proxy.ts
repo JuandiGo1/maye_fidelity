@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-// Refresca la sesión de Supabase y protege /caja y /admin.
+// Refresca la sesión de Supabase y protege las secciones del panel (el rol se valida en cada página/acción).
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
 
@@ -30,4 +30,4 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ["/caja/:path*", "/admin/:path*"] };
+export const config = { matcher: ["/caja/:path*", "/clientes/:path*", "/calendario/:path*", "/marketing/:path*"] };

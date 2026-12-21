@@ -15,3 +15,9 @@ export async function getStaff(): Promise<Staff | null> {
     .maybeSingle();
   return s && s.activo ? { id: s.id, nombre: s.nombre, rol: s.rol } : null;
 }
+
+/** Para Server Actions: staff activo con alguno de los roles permitidos, o null. */
+export async function staffConRol(...roles: Staff["rol"][]): Promise<Staff | null> {
+  const s = await getStaff();
+  return s && roles.includes(s.rol) ? s : null;
+}

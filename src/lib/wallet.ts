@@ -102,6 +102,7 @@ const codigoDe = (id: string) => `MAYE-${id.slice(0, 8).toUpperCase()}`;
 function cambiante(e: Estado) {
   const { assets } = cfg();
   return {
+    accountName: e.nombre,
     loyaltyPoints: { label: "Sellos", balance: { string: `${e.sellos} de 10` } },
     heroImage: img(`${assets}/hero-${e.sellos}.png`, `${e.sellos} de 10 sellos`),
     textModulesData: [{ id: "proxima", header: "Próxima recompensa", body: proxima(e) }],
@@ -117,7 +118,6 @@ export async function asegurarObjeto(customerId: string) {
   const completo = {
     id, classId, state: "ACTIVE",
     accountId: codigoDe(customerId),
-    accountName: e.nombre,
     barcode: { type: "QR_CODE", value: customerId, alternateText: codigoDe(customerId) },
     ...cambiante(e),
   };

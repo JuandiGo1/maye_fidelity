@@ -6,7 +6,7 @@ export function normalizarCelular(raw: string): string | null {
   return /^3\d{9}$/.test(d) ? d : null;
 }
 
-export const registroSchema = z.object({
+const campos = {
   nombre: z.string().trim().min(2, "Escribe tu nombre").max(80),
   celular: z.string().transform((v, ctx) => {
     const n = normalizarCelular(v);
@@ -19,6 +19,13 @@ export const registroSchema = z.object({
     const now = new Date();
     return !isNaN(+d) && d < now && now.getFullYear() - d.getFullYear() < 110;
   }, "Fecha de nacimiento inválida"),
-  acepta_datos: z.literal("on", { error: "Debes aceptar el tratamiento de datos" }),
   acepta_marketing: z.string().optional(),
+};
+
+export const registroSchema = z.object({
+  ...campos,
+  acepta_datos: z.literal("on", { error: "Debes aceptar el tratamiento de datos" }),
 });
+
+/** Edición de un cliente desde el panel (el consentimiento de datos ya se dio al registrarse). */
+export const clienteSchema = z.object(campos);

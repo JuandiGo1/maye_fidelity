@@ -1,0 +1,89 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import CopiarLink from "./CopiarLink";
+
+const POR_PAGINA = 25;
+const cumple = new Intl.DateTimeFormat("es-CO", { timeZone: "UTC", day: "numeric", month: "long" });
+
+type Fila = {
+  id: string; nombre: string; celular: string; email: string | null; fecha_nacimiento: string;
+  cards: { sellos: number } | { sellos: number }[] | null;
+};
+const sellosDe = (c: Fila["cards"]) => (Array.isArray(c) ? c[0]?.sellos : c?.sellos) ?? 0;
+
+async function Lista({ searchParams }: { searchParams: Promise<{ q?: string; p?: string }> }) {
+  const { q = "", p = "1" } = await searchParams;
+  const pagina = Math.max(1, parseInt(p, 10) || 1);
+  // Quita los caracteres que rompen el filtro de PostgREST
+  const termino = q.replace(/[,()%*\\"']/g, " ").trim().slice(0, 60);
+
+  let consulta = supabaseAdmin()
+    .from("customers")
+    .select("id, nombre, celular, email, fecha_nacimiento, cards(sellos)", { count: "exact" })
+    .order("nombre", { ascending: true })
+    .range((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA - 1);
+  if (termino) consulta = consulta.or(`nombre.ilike.%${termino}%,celular.ilike.%${termino}%,email.ilike.%${termino}%`);
+  const { data, count, error } = await consulta;
+  if (error) console.error("clientes:", error.message);
+
+  const filas = (data ?? []) as unknown as Fila[];
+  const total = count ?? 0;
+  const paginas = Math.max(1, Math.ceil(total / POR_PAGINA));
+  const enlace = (n: number) => `/clientes?${new URLSearchParams({ ...(termino ? { q: termino } : {}), p: String(n) })}`;
+
+  return (
+    <>
+      <p className="mt-3 text-sm text-charcoal/70" aria-live="polite">
+        {total === 0 ? (termino ? `Sin resultados para “${termino}”.` : "Aún no hay clientes registrados.") : `${total} ${total === 1 ? "cliente" : "clientes"}${termino ? ` para “${termino}”` : ""}`}
+      </p>
+
+      {filas.length > 0 && (
+        <ul className="mt-3 overflow-hidden rounded-3xl border border-beige bg-white">
+          <li aria-hidden="true" className="hidden grid-cols-[2fr_1.2fr_2fr_.7fr_1.2fr_auto] gap-3 border-b border-beige bg-cream px-4 py-2 text-sm font-semibold text-charcoal/70 md:grid">
+            <span>Nombre</span><span>Celular</span><span>Correo</span><span>Sellos</span><span>Cumpleaños</span><span className="w-24" />
+          </li>
+          {filas.map((c) => (
+            <li key={c.id} className="grid gap-x-3 gap-y-1 border-b border-beige px-4 py-3 last:border-b-0 md:grid-cols-[2fr_1.2fr_2fr_.7fr_1.2fr_auto] md:items-center">
+              <Link href={`/clientes/${c.id}`} className="min-w-0 truncate font-display text-lg font-semibold hover:underline">{c.nombre}</Link>
+              <span className="tabular-nums"><span className="text-charcoal/60 md:hidden">Celular: </span>{c.celular}</span>
+              <span className="min-w-0 truncate"><span className="text-charcoal/60 md:hidden">Correo: </span>{c.email ?? <span className="text-charcoal/50">—</span>}</span>
+              <span className="tabular-nums"><span className="text-charcoal/60 md:hidden">Sellos: </span>{sellosDe(c.cards)} de 10</span>
+              <span><span className="text-charcoal/60 md:hidden">Cumpleaños: </span>{cumple.format(new Date(`${c.fecha_nacimiento}T00:00:00Z`))}</span>
+              <span className="mt-1 flex gap-2 md:mt-0">
+                <Link href={`/clientes/${c.id}`} className="rounded-full border-2 border-charcoal bg-white px-3 py-1 text-sm font-display font-semibold hover:brightness-95">Editar</Link>
+                <CopiarLink id={c.id} nombre={c.nombre} celular={c.celular} compacto />
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {paginas > 1 && (
+        <nav aria-label="Páginas" className="mt-4 flex items-center justify-between gap-3">
+          {pagina > 1 ? <Link href={enlace(pagina - 1)} className="btn btn-tertiary !w-auto px-5">Anterior</Link> : <span />}
+          <span className="text-sm tabular-nums text-charcoal/70">Página {pagina} de {paginas}</span>
+          {pagina < paginas ? <Link href={enlace(pagina + 1)} className="btn btn-tertiary !w-auto px-5">Siguiente</Link> : <span />}
+        </nav>
+      )}
+    </>
+  );
+}
+
+export default function Clientes({ searchParams }: { searchParams: Promise<{ q?: string; p?: string }> }) {
+  return (
+    <div className="mx-auto max-w-5xl p-4 md:p-8">
+      <h1 className="text-2xl font-bold md:text-3xl">Clientes</h1>
+      <form action="/clientes" role="search" className="mt-4 flex gap-2">
+        <label className="min-w-0 flex-1">
+          <span className="sr-only">Buscar por nombre, celular o correo</span>
+          <input name="q" type="search" placeholder="Buscar por nombre, celular o correo…" autoComplete="off" spellCheck={false} className="field mt-0" />
+        </label>
+        <button className="btn btn-secondary !w-auto px-6">Buscar</button>
+      </form>
+      <Suspense fallback={<p className="mt-4 font-display">Cargando clientes…</p>}>
+        <Lista searchParams={searchParams} />
+      </Suspense>
+    </div>
+  );
+}
