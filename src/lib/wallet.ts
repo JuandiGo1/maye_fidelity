@@ -156,3 +156,26 @@ export async function sincronizarTarjeta(customerId: string) {
     console.error("Wallet sync:", err instanceof Error ? err.message : err);
   }
 }
+
+/**
+ * Agrega un mensaje a la tarjeta del cliente (queda en el reverso) y, si `notificar`, envía
+ * notificación push. Google limita a 3 notificaciones por tarjeta cada 24 horas.
+ */
+export async function enviarMensaje(
+  customerId: string,
+  m: { id: string; titulo: string; texto: string; notificar: boolean },
+): Promise<"ok" | "sin_tarjeta" | "error"> {
+  try {
+    const { issuer } = cfg();
+    const r = await call("POST", `loyaltyObject/${issuer}.${customerId}/addMessage`, {
+      message: { id: m.id, header: m.titulo, body: m.texto, messageType: m.notificar ? "TEXT_AND_NOTIFY" : "TEXT" },
+    });
+    if (r.ok) return "ok";
+    if (r.status === 404) return "sin_tarjeta";
+    console.error("Wallet addMessage:", r.status, JSON.stringify(r.json.error ?? r.json));
+    return "error";
+  } catch (err) {
+    console.error("Wallet addMessage:", err instanceof Error ? err.message : err);
+    return "error";
+  }
+}
