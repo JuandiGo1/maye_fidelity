@@ -42,3 +42,6 @@ next-env.d.ts
 
 # se permite versionar la plantilla de variables
 !.env.example
+
+# imágenes de Wallet generadas (scripts/wallet-assets.mjs)
+/.wallet-build/
