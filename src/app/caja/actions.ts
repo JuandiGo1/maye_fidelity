@@ -7,9 +7,20 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { sincronizarTarjeta } from "@/lib/wallet";
 
 export type Premio = { tier_id: number; sellos: number; nombre: string; opciones: { id: number; producto: string }[] };
+export type Evento = { id: string; fecha: string; texto: string; por: string };
 export type Resumen =
   | { ok: false; error: string }
-  | { ok: true; customerId: string; nombre: string; sellos: number; premios: Premio[] };
+  | { ok: true; customerId: string; nombre: string; codigo: string; sellos: number; premios: Premio[]; historial: Evento[] };
+
+function textoEvento(accion: string, d: Record<string, unknown>): string {
+  switch (accion) {
+    case "registro": return "Se registró en el Club";
+    case "sello": return typeof d.sellos === "number" ? `Sello ${d.sellos} de 10` : "Sello sumado";
+    case "canje": return `Canjeó ${d.producto ?? "un premio"}${d.hito ? ` (${d.hito} sellos)` : ""}`;
+    case "edicion": return typeof d.resumen === "string" ? `Editó: ${d.resumen}` : "Editó los datos del cliente";
+    default: return accion;
+  }
+}
 
 const uuid = z.uuid();
 
@@ -22,10 +33,12 @@ async function resumen(customerId: string): Promise<Resumen> {
     .maybeSingle();
   if (!card) return { ok: false, error: "Cliente no encontrado" };
 
-  const [{ data: tiers }, { data: done }] = await Promise.all([
+  const [{ data: tiers }, { data: done }, { data: eventos }] = await Promise.all([
     sb.from("reward_tiers").select("id, sellos_requeridos, nombre, reward_options(id, producto, activo)")
       .eq("activo", true).lte("sellos_requeridos", card.sellos).order("sellos_requeridos"),
     sb.from("redemptions").select("tier_id").eq("card_id", card.id).eq("ciclo", card.ciclo),
+    sb.from("audit_log").select("id, created_at, accion, detalle, staff_users(nombre)")
+      .eq("customer_id", customerId).order("created_at", { ascending: false }).limit(25),
   ]);
   const hechos = new Set((done ?? []).map((r) => r.tier_id));
 
@@ -43,8 +56,15 @@ async function resumen(customerId: string): Promise<Resumen> {
     ok: true,
     customerId,
     nombre: (card.customers as unknown as { nombre: string }).nombre,
+    codigo: `MAYE-${customerId.slice(0, 8).toUpperCase()}`,
     sellos: card.sellos,
     premios,
+    historial: (eventos ?? []).map((e) => ({
+      id: e.id,
+      fecha: e.created_at,
+      texto: textoEvento(e.accion, (e.detalle ?? {}) as Record<string, unknown>),
+      por: (e.staff_users as unknown as { nombre: string } | null)?.nombre ?? (e.accion === "registro" ? "El cliente" : "Sistema"),
+    })),
   };
 }
 

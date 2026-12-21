@@ -47,6 +47,7 @@ export async function registrar(_prev: RegistroState, form: FormData): Promise<R
   }
 
   const { error: cardErr } = await sb.from("cards").insert({ customer_id: customer.id });
+  if (!cardErr) await sb.from("audit_log").insert({ customer_id: customer.id, actor_id: null, accion: "registro", detalle: {} });
   if (cardErr) {
     await sb.from("customers").delete().eq("id", customer.id);
     console.error("registrar card:", cardErr.message);
