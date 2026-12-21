@@ -14,14 +14,14 @@ export default function CardStamps({ sellos }: { sellos: number }) {
           : lograda ? "Sello logrado" : "Sello pendiente";
 
         return (
-          <li key={n} className="relative" aria-label={`${n}: ${estado}`}>
+          <li key={n} className="relative min-w-0" aria-label={`${n}: ${estado}`}>
             {hito ? (
-              <div className="flex aspect-square items-center justify-center rounded-full border-2 border-charcoal bg-cheese p-[18%]">
-                <Art name={n === 5 ? "regalo" : "corona"} className="h-full w-auto" />
+              <div className="relative aspect-square rounded-full border-2 border-charcoal bg-cheese">
+                <Art name={n === 5 ? "regalo" : "corona"} className="absolute inset-[18%] h-[64%] w-[64%] object-contain" />
               </div>
             ) : lograda ? (
-              <div className="flex aspect-square items-center justify-center rounded-full border-2 border-orange/60 bg-white p-[16%]">
-                <Art name="pizza" className="h-full w-auto" />
+              <div className="relative aspect-square rounded-full border-2 border-orange/60 bg-white">
+                <Art name="pizza" className="absolute inset-[16%] h-[68%] w-[68%] object-contain" />
               </div>
             ) : (
               <div className="flex aspect-square items-center justify-center rounded-full border-2 border-dashed border-charcoal/25 bg-beige/60 font-display text-lg font-medium text-charcoal/70">

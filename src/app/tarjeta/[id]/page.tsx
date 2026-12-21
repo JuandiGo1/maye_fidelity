@@ -1,4 +1,6 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import QRCode from "qrcode";
 import { z } from "zod";
@@ -7,9 +9,15 @@ import CardStamps from "@/components/CardStamps";
 import { Art, ClubHeader } from "@/components/Brand";
 import { walletConfigurado } from "@/lib/wallet";
 
+export const metadata: Metadata = {
+  icons: { apple: "/brand/icono-apple.png" },
+  appleWebApp: { capable: true, title: "Club Maye", statusBarStyle: "default" },
+};
+
 async function Contenido({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ wallet?: string }> }) {
   const { id } = await params;
   const { wallet } = await searchParams;
+  const esIphone = /iPhone|iPad|iPod/.test((await headers()).get("user-agent") ?? "");
   if (!z.uuid().safeParse(id).success) notFound();
 
   const sb = supabaseAdmin();
@@ -34,6 +42,8 @@ async function Contenido({ params, searchParams }: { params: Promise<{ id: strin
   const final = productos(10);
 
   return (
+    <>
+    <link rel="manifest" href={`/tarjeta/${id}/manifest.webmanifest`} />
     <main id="contenido" className="mx-auto max-w-md sm:p-4 md:max-w-3xl">
       <article className="overflow-hidden bg-cream shadow-[0_10px_30px_rgba(23,19,19,0.08)] sm:rounded-[2rem] sm:border sm:border-beige">
         <ClubHeader>
@@ -74,13 +84,35 @@ async function Contenido({ params, searchParams }: { params: Promise<{ id: strin
             </div>
           </section>
 
-          {walletConfigurado() && (
+          {walletConfigurado() && !esIphone && (
             <section aria-label="Guardar en el celular" className="space-y-2">
-              <a href={`/tarjeta/${id}/wallet`} rel="nofollow" className="btn bg-charcoal text-white">Agregar a Google Wallet</a>
+              {/* Botón oficial de Google (no se modifica: ver guía de marca de Google Wallet) */}
+              <a href={`/tarjeta/${id}/wallet`} rel="nofollow" className="mx-auto block w-fit rounded-full">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/brand/agregar-a-google-wallet.svg" alt="Agregar a Google Wallet" width={239} height={55} className="h-12 w-auto" />
+              </a>
               {wallet === "error" ? (
                 <p role="alert" className="text-sm font-semibold text-tomato">No pudimos abrir Google Wallet. Intenta de nuevo en un momento.</p>
               ) : (
                 <p className="text-center text-sm text-charcoal/70">Tu tarjeta quedará en el celular y los sellos se actualizan solos.</p>
+              )}
+            </section>
+          )}
+
+          {esIphone && (
+            <section aria-labelledby="instalar" className="solo-navegador rounded-3xl border border-beige bg-white p-4">
+              <h2 id="instalar" className="font-display text-lg font-semibold">Ten tu tarjeta en el iPhone</h2>
+              <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-charcoal/80">
+                <li>Toca el botón <strong>Compartir</strong> (el cuadrado con una flecha hacia arriba).</li>
+                <li>Elige <strong>Agregar a pantalla de inicio</strong>.</li>
+                <li>Listo: abre el icono <strong>Club Maye</strong> cuando quieras mostrar tu tarjeta.</li>
+              </ol>
+              {walletConfigurado() && (
+                <div className="mt-4 space-y-1">
+                  <a href={`/tarjeta/${id}/wallet`} rel="nofollow" className="btn btn-tertiary">Ver en Google Wallet (web)</a>
+                  <p className="text-center text-xs text-charcoal/70">Opcional: se abre en el navegador con tu cuenta de Google.</p>
+                  {wallet === "error" && <p role="alert" className="text-center text-sm font-semibold text-tomato">No pudimos abrir Google Wallet. Intenta de nuevo en un momento.</p>}
+                </div>
               )}
             </section>
           )}
@@ -98,6 +130,7 @@ async function Contenido({ params, searchParams }: { params: Promise<{ id: strin
         </div>
       </article>
     </main>
+    </>
   );
 }
 

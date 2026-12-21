@@ -8,14 +8,14 @@ import { createClient } from "@supabase/supabase-js";
 
 const OUT = ".wallet-build";
 const W = 1032, H = 336;                       // tamaño recomendado de la imagen principal (hero)
-const D = 124, GAP = 22, X0 = 36, Y0 = 33;      // círculos: diámetro, separación y margen
+const D = 114, GAP = 16, X0 = 40, Y0 = 58;      // círculos: diámetro, separación y margen
 const C = { cream: "#FFF5E9", cheese: "#FFD51C", charcoal: "#171313", orange: "#F28B24", beige: "#EADCCB" };
 
 const icon = async (f, size) => sharp(`public/brand/${f}`).resize({ width: size, height: size, fit: "inside" }).toBuffer();
 const pizza = await icon("pizza.png", Math.round(D * 0.66));
 const regalo = await icon("regalo.png", Math.round(D * 0.66));
 const corona = await icon("corona.png", Math.round(D * 0.7));
-const chef = await sharp("public/brand/chef.png").resize({ height: 300 }).toBuffer();
+const chef = await sharp("public/brand/chef.png").resize({ height: 270 }).toBuffer();
 const chefW = (await sharp(chef).metadata()).width;
 
 async function hero(n) {
@@ -40,7 +40,7 @@ async function hero(n) {
   const svg = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">${circles.join("")}</svg>`);
   // el SVG va debajo de los íconos: se compone primero el SVG y luego los íconos y la chef
   const base = await sharp({ create: { width: W, height: H, channels: 4, background: C.cream } })
-    .composite([{ input: svg, left: 0, top: 0 }, ...layers, { input: chef, left: W - chefW - 40, top: 18 }])
+    .composite([{ input: svg, left: 0, top: 0 }, ...layers, { input: chef, left: W - chefW - 40, top: 60 }])
     .png({ compressionLevel: 9 }).toBuffer();
   return base;
 }
