@@ -181,3 +181,11 @@ export async function enviarMensaje(
     return "error";
   }
 }
+
+/** Estado de revisión de la clase en Google (APPROVED, UNDER_REVIEW, REJECTED, DRAFT). */
+export async function estadoClase() {
+  const { classId } = cfg();
+  const r = await call("GET", `loyaltyClass/${classId}`);
+  if (!r.ok) throw new Error(`Clase: ${r.status} ${JSON.stringify(r.json.error ?? r.json)}`);
+  return String(r.json.reviewStatus);
+}

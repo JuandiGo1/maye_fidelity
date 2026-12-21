@@ -9,6 +9,7 @@
     "lint": "eslint",
     "db:migrate": "node scripts/migrate.mjs",
     "wallet:setup": "node --env-file=.env.local --import tsx scripts/wallet-setup.mts",
+    "wallet:estado": "node --env-file=.env.local --import tsx scripts/wallet-estado.mts",
     "wallet:assets": "node --env-file=.env.local scripts/wallet-assets.mjs --upload"
   },
   "dependencies": {
