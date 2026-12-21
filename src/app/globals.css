@@ -59,3 +59,6 @@ h1, h2, h3 { text-wrap: balance; }
 }
 .field:focus-visible { border-color: var(--charcoal); }
 .field[aria-invalid="true"] { border-color: var(--tomato); }
+
+/* Se oculta cuando la tarjeta ya está instalada y se abre como app */
+@media (display-mode: standalone) { .solo-navegador { display: none; } }
