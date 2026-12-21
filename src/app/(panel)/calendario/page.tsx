@@ -52,7 +52,7 @@ async function Mes({ searchParams }: { searchParams: Promise<{ m?: string }> }) 
     <>
       <div className="mt-4 flex items-center justify-between gap-3">
         <Link href={`/calendario?m=${mesVecino(anio, mes, -1)}`} aria-label="Mes anterior" className="btn btn-tertiary !w-auto px-4">‹</Link>
-        <h2 className="text-center font-display text-xl font-semibold first-letter:uppercase md:text-2xl" aria-live="polite">{titulo}</h2>
+        <h2 className="text-center font-display text-xl font-semibold text-balance first-letter:uppercase md:text-2xl">{titulo}</h2>
         <Link href={`/calendario?m=${mesVecino(anio, mes, 1)}`} aria-label="Mes siguiente" className="btn btn-tertiary !w-auto px-4">›</Link>
       </div>
       {valido !== hoy.slice(0, 7) && (
@@ -70,16 +70,15 @@ async function Mes({ searchParams }: { searchParams: Promise<{ m?: string }> }) 
             return (
               <div
                 key={i}
-                aria-label={lista.length ? `${d}: ${lista.map((c) => c.nombre).join(", ")}` : undefined}
                 className={`min-h-14 border-b border-r border-beige p-1 md:min-h-24 md:p-2 ${lista.length ? "bg-cheese/25" : ""}`}
               >
-                <span className={`inline-grid size-6 place-items-center rounded-full text-sm tabular-nums md:size-7 ${esHoy(d) ? "bg-tomato font-bold text-white" : ""}`}>{d}</span>
+                <span aria-current={esHoy(d) ? "date" : undefined} className={`inline-grid size-6 place-items-center rounded-full text-sm tabular-nums md:size-7 ${esHoy(d) ? "bg-tomato font-bold text-white" : ""}`}>{d}</span>
                 {lista.length > 0 && (
                   <>
-                    <span aria-hidden="true" className="mt-0.5 block text-center text-lg leading-none md:hidden">🎂</span>
-                    <ul aria-hidden="true" className="mt-1 hidden space-y-0.5 text-xs md:block">
+                    <span className="mt-0.5 block text-center text-lg leading-none md:hidden"><span aria-hidden="true">🎂</span><span className="sr-only">Cumpleaños: {lista.map((c) => c.nombre).join(", ")}</span></span>
+                    <ul className="mt-1 hidden space-y-0.5 text-xs md:block">
                       {lista.slice(0, 2).map((c) => (
-                        <li key={c.id} className="truncate rounded-full bg-cheese px-2 py-0.5 font-semibold">🎂 {primerNombre(c.nombre)}</li>
+                        <li key={c.id} className="truncate rounded-full bg-cheese px-2 py-0.5 font-semibold"><span aria-hidden="true">🎂 </span>{primerNombre(c.nombre)}</li>
                       ))}
                       {lista.length > 2 && <li className="px-2 text-charcoal/70">+{lista.length - 2} más</li>}
                     </ul>
@@ -91,7 +90,7 @@ async function Mes({ searchParams }: { searchParams: Promise<{ m?: string }> }) 
         </div>
       </div>
 
-      <h2 className="mt-6 font-display text-xl font-semibold">
+      <h2 className="mt-6 font-display text-xl font-semibold text-balance">
         {total === 0 ? "Sin cumpleaños este mes" : `${total} cumpleaños en ${titulo.split(" ")[0]}`}
       </h2>
       {total > 0 && (
@@ -102,7 +101,7 @@ async function Mes({ searchParams }: { searchParams: Promise<{ m?: string }> }) 
               <div className="min-w-0 flex-1">
                 <Link href={`/clientes/${c.id}`} className="block truncate font-display text-lg font-semibold hover:underline">{c.nombre}</Link>
                 <p className="text-sm text-charcoal/70">
-                  {c.edad > 0 ? `Cumple ${c.edad} años` : "Cumpleaños"} · <span className="tabular-nums">{c.celular}</span>
+                  {c.edad > 0 ? `Cumple ${c.edad} ${c.edad === 1 ? "año" : "años"}` : "Cumpleaños"} · <span className="tabular-nums">{c.celular}</span>
                   {esHoy(c.dia) && <strong className="text-tomato"> · ¡Hoy!</strong>}
                 </p>
               </div>
