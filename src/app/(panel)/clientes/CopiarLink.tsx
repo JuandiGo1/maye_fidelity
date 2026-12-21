@@ -26,8 +26,12 @@ export default function CopiarLink({ id, nombre, celular, compacto = false }: { 
   const base = "rounded-full border-2 border-charcoal font-display font-semibold hover:brightness-95";
   if (compacto) {
     return (
-      <button type="button" onClick={copiar} className={`${base} bg-cheese px-3 py-1 text-sm`} aria-live="polite">
-        {estado === "copiado" ? "¡Copiado!" : "Copiar link"}
+      <button type="button" onClick={copiar} aria-label={`Copiar link de ${nombre}`} className={`${base} group relative bg-cheese px-3 py-1 text-sm md:grid md:size-10 md:place-items-center md:p-0`}>
+        <span className="md:hidden" aria-live="polite">{estado === "copiado" ? "¡Copiado!" : "Copiar link"}</span>
+        <svg aria-hidden="true" viewBox="0 0 24 24" className="hidden size-5 md:block" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          {estado === "copiado" ? <path d="M5 13l4 4L19 7" /> : <><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h9" /></>}
+        </svg>
+        <span role="tooltip" className="pointer-events-none absolute -top-9 left-1/2 z-10 hidden -translate-x-1/2 whitespace-nowrap rounded-lg bg-charcoal px-2 py-1 text-xs text-white md:group-hover:block md:group-focus-visible:block">{estado === "copiado" ? "¡Copiado!" : "Copiar link"}</span>
       </button>
     );
   }

@@ -40,18 +40,22 @@ async function Lista({ searchParams }: { searchParams: Promise<{ q?: string; p?:
 
       {filas.length > 0 && (
         <ul className="mt-3 overflow-hidden rounded-3xl border border-beige bg-white">
-          <li aria-hidden="true" className="hidden grid-cols-[2fr_1.2fr_2fr_.7fr_1.2fr_auto] gap-3 border-b border-beige bg-cream px-4 py-2 text-sm font-semibold text-charcoal/70 md:grid">
-            <span>Nombre</span><span>Celular</span><span>Correo</span><span>Sellos</span><span>Cumpleaños</span><span className="w-24" />
+          <li aria-hidden="true" className="hidden md:grid-cols-[minmax(0,1fr)_4.5rem_7rem_6rem] lg:grid-cols-[minmax(0,1.6fr)_7.5rem_minmax(0,2fr)_4.5rem_7.5rem_6rem] gap-3 border-b border-beige bg-cream px-4 py-2 text-sm font-semibold text-charcoal/70 md:grid">
+            <span>Nombre</span><span className="hidden lg:block">Celular</span><span className="hidden lg:block">Correo</span><span>Sellos</span><span>Cumpleaños</span><span className="sr-only">Acciones</span>
           </li>
           {filas.map((c) => (
-            <li key={c.id} className="grid gap-x-3 gap-y-1 border-b border-beige px-4 py-3 last:border-b-0 md:grid-cols-[2fr_1.2fr_2fr_.7fr_1.2fr_auto] md:items-center">
-              <Link href={`/clientes/${c.id}`} className="min-w-0 truncate font-display text-lg font-semibold hover:underline">{c.nombre}</Link>
-              <span className="tabular-nums"><span className="text-charcoal/60 md:hidden">Celular: </span>{c.celular}</span>
-              <span className="min-w-0 truncate"><span className="text-charcoal/60 md:hidden">Correo: </span>{c.email ?? <span className="text-charcoal/50">—</span>}</span>
+            <li key={c.id} className="grid gap-x-3 gap-y-1 border-b border-beige px-4 py-3 last:border-b-0 md:grid-cols-[minmax(0,1fr)_4.5rem_7rem_6rem] lg:grid-cols-[minmax(0,1.6fr)_7.5rem_minmax(0,2fr)_4.5rem_7.5rem_6rem] md:items-center">
+              <div className="min-w-0"><Link href={`/clientes/${c.id}`} className="block truncate font-display text-lg font-semibold hover:underline">{c.nombre}</Link><span className="hidden text-sm tabular-nums text-charcoal/70 md:block lg:hidden">{c.celular}</span></div>
+              <span className="tabular-nums md:hidden lg:block"><span className="text-charcoal/60 lg:hidden">Celular: </span>{c.celular}</span>
+              <span className="min-w-0 truncate md:hidden lg:block"><span className="text-charcoal/60 lg:hidden">Correo: </span>{c.email ?? <span className="text-charcoal/50">—</span>}</span>
               <span className="tabular-nums"><span className="text-charcoal/60 md:hidden">Sellos: </span>{sellosDe(c.cards)} de 10</span>
               <span><span className="text-charcoal/60 md:hidden">Cumpleaños: </span>{cumple.format(new Date(`${c.fecha_nacimiento}T00:00:00Z`))}</span>
-              <span className="mt-1 flex gap-2 md:mt-0">
-                <Link href={`/clientes/${c.id}`} className="rounded-full border-2 border-charcoal bg-white px-3 py-1 text-sm font-display font-semibold hover:brightness-95">Editar</Link>
+              <span className="mt-1 flex gap-2 md:mt-0 md:justify-end">
+                <Link href={`/clientes/${c.id}`} aria-label={`Editar a ${c.nombre}`} className="group relative rounded-full border-2 border-charcoal bg-white px-3 py-1 text-sm font-display font-semibold hover:brightness-95 md:grid md:size-10 md:place-items-center md:p-0">
+                  <span className="md:hidden">Editar</span>
+                  <svg aria-hidden="true" viewBox="0 0 24 24" className="hidden size-5 md:block" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
+                  <span role="tooltip" className="pointer-events-none absolute -top-9 left-1/2 z-10 hidden -translate-x-1/2 whitespace-nowrap rounded-lg bg-charcoal px-2 py-1 text-xs text-white md:group-hover:block md:group-focus-visible:block">Editar</span>
+                </Link>
                 <CopiarLink id={c.id} nombre={c.nombre} celular={c.celular} compacto />
               </span>
             </li>
