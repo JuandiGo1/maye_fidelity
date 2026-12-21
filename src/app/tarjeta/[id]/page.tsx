@@ -86,7 +86,11 @@ async function Contenido({ params, searchParams }: { params: Promise<{ id: strin
 
           {walletConfigurado() && !esIphone && (
             <section aria-label="Guardar en el celular" className="space-y-2">
-              <a href={`/tarjeta/${id}/wallet`} rel="nofollow" className="btn bg-charcoal text-white">Agregar a Google Wallet</a>
+              {/* Botón oficial de Google (no se modifica: ver guía de marca de Google Wallet) */}
+              <a href={`/tarjeta/${id}/wallet`} rel="nofollow" className="mx-auto block w-fit rounded-full">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/brand/agregar-a-google-wallet.svg" alt="Agregar a Google Wallet" width={239} height={55} className="h-12 w-auto" />
+              </a>
               {wallet === "error" ? (
                 <p role="alert" className="text-sm font-semibold text-tomato">No pudimos abrir Google Wallet. Intenta de nuevo en un momento.</p>
               ) : (
