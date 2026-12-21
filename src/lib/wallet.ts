@@ -66,6 +66,8 @@ export async function asegurarClase() {
     hexBackgroundColor: "#D94F3B",
     heroImage: img(`${assets}/hero-0.png`, "Tarjeta de 10 sellos"),
     countryCode: "CO",
+    // Google puede avisar al cliente cuando pasa cerca del restaurante (si dio permiso de ubicación)
+    locations: [{ latitude: Number(process.env.WALLET_LOCAL_LAT || 10.564380854474535), longitude: Number(process.env.WALLET_LOCAL_LNG || -73.01651106683877) }],
     reviewStatus: "UNDER_REVIEW",
     multipleDevicesAndHoldersAllowedStatus: "ONE_USER_ALL_DEVICES",
     textModulesData: [
