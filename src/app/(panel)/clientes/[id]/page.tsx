@@ -1,21 +1,26 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { z } from "zod";
+import { getStaff } from "@/lib/staff";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { codigoTarjeta, historialCliente } from "@/lib/clientes";
 import CardStamps from "@/components/CardStamps";
 import Historial from "@/components/Historial";
 import CopiarLink from "../CopiarLink";
 import EditarCliente from "../EditarCliente";
+import AccionesAdmin from "../AccionesAdmin";
 
 const fecha = new Intl.DateTimeFormat("es-CO", { timeZone: "America/Bogota", day: "numeric", month: "long", year: "numeric" });
 
 async function Ficha({ params }: { params: Promise<{ id: string }> }) {
+  await connection();
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
 
-  const [{ data: c }, historial] = await Promise.all([
+  const [staff, { data: c }, historial] = await Promise.all([
+    getStaff(),
     supabaseAdmin().from("customers")
       .select("id, nombre, celular, email, fecha_nacimiento, acepta_marketing, created_at, cards(sellos, ciclo)")
       .eq("id", id).maybeSingle(),
@@ -41,6 +46,7 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
           </section>
           <CopiarLink id={c.id} nombre={c.nombre} celular={c.celular} />
           <EditarCliente cliente={{ id: c.id, nombre: c.nombre, celular: c.celular, email: c.email, fecha_nacimiento: c.fecha_nacimiento, acepta_marketing: c.acepta_marketing }} />
+          {staff?.rol === "admin" && <AccionesAdmin id={c.id} nombre={c.nombre} sellos={sellos} />}
         </div>
         <Historial eventos={historial} />
       </div>

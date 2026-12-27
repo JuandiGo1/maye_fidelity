@@ -189,3 +189,14 @@ export async function estadoClase() {
   if (!r.ok) throw new Error(`Clase: ${r.status} ${JSON.stringify(r.json.error ?? r.json)}`);
   return String(r.json.reviewStatus);
 }
+
+/** La tarjeta de un cliente eliminado deja de ser válida en Wallet (Google no permite borrar objetos). */
+export async function desactivarTarjeta(customerId: string) {
+  try {
+    const { issuer } = cfg();
+    const r = await call("PATCH", `loyaltyObject/${issuer}.${customerId}`, { state: "INACTIVE" });
+    if (!r.ok && r.status !== 404) console.error("Wallet desactivar:", r.status, JSON.stringify(r.json.error ?? r.json));
+  } catch (err) {
+    console.error("Wallet desactivar:", err instanceof Error ? err.message : err);
+  }
+}
