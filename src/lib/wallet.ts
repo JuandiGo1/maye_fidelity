@@ -165,12 +165,16 @@ export async function sincronizarTarjeta(customerId: string) {
  */
 export async function enviarMensaje(
   customerId: string,
-  m: { id: string; titulo: string; texto: string; notificar: boolean },
+  m: { id: string; titulo: string; texto: string; notificar: boolean; venceEn?: Date | null },
 ): Promise<"ok" | "sin_tarjeta" | "error"> {
   try {
     const { issuer } = cfg();
     const r = await call("POST", `loyaltyObject/${issuer}.${customerId}/addMessage`, {
-      message: { id: m.id, header: m.titulo, body: m.texto, messageType: m.notificar ? "TEXT_AND_NOTIFY" : "TEXT" },
+      message: {
+        id: m.id, header: m.titulo, body: m.texto, messageType: m.notificar ? "TEXT_AND_NOTIFY" : "TEXT",
+        // Con fecha de vencimiento el mensaje desaparece solo de la tarjeta
+        ...(m.venceEn ? { displayInterval: { end: { date: m.venceEn.toISOString() } } } : {}),
+      },
     });
     if (r.ok) return "ok";
     if (r.status === 404) return "sin_tarjeta";

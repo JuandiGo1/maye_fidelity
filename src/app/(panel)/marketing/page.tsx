@@ -18,7 +18,7 @@ async function Contenido() {
     destinatarios("cumpleanos_hoy"),
     supabaseAdmin()
       .from("campaigns")
-      .select("id, created_at, titulo, mensaje, audiencia, notificar, destinatarios, enviados, sin_tarjeta, fallidos, staff_users(nombre)")
+      .select("id, created_at, titulo, mensaje, audiencia, notificar, vence_at, destinatarios, enviados, sin_tarjeta, fallidos, staff_users(nombre)")
       .order("created_at", { ascending: false })
       .limit(20),
   ]);
@@ -30,7 +30,7 @@ async function Contenido() {
       )}
       <EnviarMensaje conteos={{ todos: todos.length, cumpleanos_hoy: cumple.length }} />
       <h2 className="mt-8 font-display text-xl font-semibold">Mensajes enviados</h2>
-      <Historial campanas={(campanas ?? []) as never} />
+      <Historial campanas={(campanas ?? []) as never} ahora={new Date().getTime()} />
     </>
   );
 }
