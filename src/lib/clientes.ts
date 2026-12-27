@@ -7,6 +7,10 @@ function textoEvento(accion: string, d: Record<string, unknown>): string {
     case "registro": return "Se registró en el Club";
     case "sello": return typeof d.sellos === "number" ? `Sello ${d.sellos} de 10` : "Sello sumado";
     case "canje": return `Canjeó ${d.producto ?? "un premio"}${d.hito ? ` (${d.hito} sellos)` : ""}`;
+    case "quitar_sello": {
+      const n = Number(d.cantidad) || 1;
+      return `Quitó ${n} ${n === 1 ? "sello" : "sellos"} (quedan ${d.sellos ?? "?"} de 10)${typeof d.motivo === "string" ? `: ${d.motivo}` : ""}`;
+    }
     case "edicion": return typeof d.resumen === "string" ? `Editó: ${d.resumen}` : "Editó los datos del cliente";
     default: return accion;
   }
