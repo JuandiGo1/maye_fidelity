@@ -3,19 +3,25 @@
 import { useActionState, useState } from "react";
 import { enviarCampana, type EnvioState } from "./actions";
 
-type Props = { conteos: { todos: number; cumpleanos_hoy: number } };
+type Props = {
+  conteos: { todos: number; cumpleanos_hoy: number };
+  web: { disponible: boolean; todos: number; cumpleanos_hoy: number };
+};
 
-export default function EnviarMensaje({ conteos }: Props) {
+export default function EnviarMensaje({ conteos, web }: Props) {
   const [state, action, pending] = useActionState<EnvioState, FormData>(enviarCampana, null);
   const [titulo, setTitulo] = useState("");
   const [mensaje, setMensaje] = useState("");
   const [audiencia, setAudiencia] = useState<"todos" | "cumpleanos_hoy">("todos");
   const [vigencia, setVigencia] = useState("7");
   const [notificar, setNotificar] = useState(true);
+  const [canalWallet, setCanalWallet] = useState(true);
+  const [canalWeb, setCanalWeb] = useState(false);
   const [confirmar, setConfirmar] = useState(false);
   const fe = state?.fieldErrors ?? {};
   const cantidad = conteos[audiencia];
-  const listo = titulo.trim() !== "" && mensaje.trim() !== "" && cantidad > 0;
+  const alcanceWeb = web[audiencia];
+  const listo = titulo.trim() !== "" && mensaje.trim() !== "" && cantidad > 0 && (canalWallet || (canalWeb && alcanceWeb > 0));
   const a11y = (k: string) => ({ "aria-invalid": fe[k] ? true : undefined, "aria-describedby": fe[k] ? `${k}-error` : undefined });
   const err = (k: string) => (fe[k] ? <p id={`${k}-error`} className="mt-1 text-sm font-semibold text-tomato">{fe[k]}</p> : null);
 
@@ -43,6 +49,23 @@ export default function EnviarMensaje({ conteos }: Props) {
         </label>
 
         <fieldset>
+          <legend className="text-sm font-semibold">¿Por dónde?</legend>
+          <div className="mt-2 space-y-2">
+            <label className="flex cursor-pointer gap-3 text-sm">
+              <input name="canal_wallet" type="checkbox" checked={canalWallet} onChange={(e) => { setCanalWallet(e.target.checked); setConfirmar(false); }} className="mt-0.5 size-5 shrink-0 accent-tomato" />
+              <span><strong>Tarjeta de Google Wallet.</strong> El mensaje queda en la tarjeta (solo Android).</span>
+            </label>
+            <label className={`flex gap-3 text-sm ${web.disponible ? "cursor-pointer" : "opacity-60"}`}>
+              <input name="canal_web" type="checkbox" disabled={!web.disponible} checked={canalWeb} onChange={(e) => { setCanalWeb(e.target.checked); setConfirmar(false); }} className="mt-0.5 size-5 shrink-0 accent-tomato" />
+              <span>
+                <strong>Avisos web.</strong> Notificación en el celular de quienes activaron los avisos en su tarjeta (Android y iPhone).
+                {web.disponible ? <span className="block tabular-nums text-charcoal/70">{alcanceWeb} {alcanceWeb === 1 ? "cliente los tiene" : "clientes los tienen"} activados</span> : <span className="block">No configurado.</span>}
+              </span>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset>
           <legend className="text-sm font-semibold">¿A quién?</legend>
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
             {([["todos", "Todos con permiso de ofertas"], ["cumpleanos_hoy", "Cumpleañeros de hoy"]] as const).map(([valor, etiqueta]) => (
@@ -67,9 +90,9 @@ export default function EnviarMensaje({ conteos }: Props) {
           <span className="mt-1 block text-xs text-charcoal/70">{vigencia === "0" ? "El mensaje se queda en la tarjeta hasta que lo quites." : "Pasado ese tiempo, el mensaje desaparece solo de la tarjeta."}</span>
         </label>
 
-        <label className="flex cursor-pointer gap-3 text-sm">
+        <label className={`flex cursor-pointer gap-3 text-sm ${canalWallet ? "" : "hidden"}`}>
           <input name="notificar" type="checkbox" checked={notificar} onChange={(e) => setNotificar(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-tomato" />
-          <span><strong>Enviar notificación al celular.</strong> Si lo desmarcas, el mensaje solo aparece al abrir la tarjeta. Google permite máximo 3 notificaciones por tarjeta cada 24 horas.</span>
+          <span><strong>Con notificación en Wallet.</strong> Si lo desmarcas, el mensaje solo aparece al abrir la tarjeta. Google permite máximo 3 notificaciones por tarjeta cada 24 horas.</span>
         </label>
 
         <div className="space-y-3" aria-live="polite">
@@ -80,7 +103,7 @@ export default function EnviarMensaje({ conteos }: Props) {
           ) : (
             <div className="rounded-2xl border-2 border-charcoal p-3">
               <p className="font-semibold">
-                Se enviará a {cantidad} {cantidad === 1 ? "cliente" : "clientes"}{notificar ? " con notificación" : " sin notificación"}. No se puede deshacer.
+                Se enviará {canalWallet ? `a ${cantidad} ${cantidad === 1 ? "tarjeta" : "tarjetas"} de Wallet${notificar ? " con notificación" : " sin notificación"}` : ""}{canalWallet && canalWeb ? " y " : ""}{canalWeb ? `por avisos web a ${alcanceWeb} ${alcanceWeb === 1 ? "cliente" : "clientes"}` : ""}. No se puede deshacer.
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <button disabled={pending} className="btn btn-primary !w-auto px-6">{pending ? "Enviando…" : "Confirmar y enviar"}</button>

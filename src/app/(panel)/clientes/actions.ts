@@ -71,6 +71,9 @@ export async function editarCliente(_prev: EdicionState, form: FormData): Promis
     detalle: { resumen: Object.keys(cambios).map((k) => ETIQUETAS[k]).join(", "), cambios },
   });
 
+  // Si retiran el permiso de ofertas, también se apagan los avisos del celular
+  if (cambios.acepta_marketing && !nuevo.acepta_marketing) await sb.from("push_subscriptions").delete().eq("customer_id", id);
+
   if (cambios.nombre) after(() => sincronizarTarjeta(id)); // el nombre también va en la tarjeta de Wallet
   revalidatePath("/clientes");
   revalidatePath(`/clientes/${id}`);

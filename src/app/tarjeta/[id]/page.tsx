@@ -8,6 +8,8 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import CardStamps from "@/components/CardStamps";
 import { Art, ClubHeader } from "@/components/Brand";
 import { walletConfigurado } from "@/lib/wallet";
+import { pushConfigurado } from "@/lib/push";
+import ActivarAvisos from "./ActivarAvisos";
 
 export const metadata: Metadata = {
   icons: { apple: "/brand/icono-apple.png" },
@@ -22,13 +24,14 @@ async function Contenido({ params, searchParams }: { params: Promise<{ id: strin
 
   const sb = supabaseAdmin();
   const [{ data: card }, { data: tiers }] = await Promise.all([
-    sb.from("cards").select("sellos, customers(nombre)").eq("customer_id", id).maybeSingle(),
+    sb.from("cards").select("sellos, customers(nombre, acepta_marketing)").eq("customer_id", id).maybeSingle(),
     sb.from("reward_tiers").select("sellos_requeridos, reward_options(producto, activo)")
       .eq("activo", true).order("sellos_requeridos"),
   ]);
   if (!card) notFound();
 
-  const nombre = (card.customers as unknown as { nombre: string }).nombre;
+  const cliente = card.customers as unknown as { nombre: string; acepta_marketing: boolean };
+  const nombre = cliente.nombre;
   const primerNombre = nombre.split(" ")[0];
   const qr = await QRCode.toDataURL(id, { margin: 1, width: 360, color: { dark: "#171313", light: "#ffffff" } });
   const codigo = `MAYE-${id.slice(0, 8).toUpperCase()}`;
@@ -115,6 +118,10 @@ async function Contenido({ params, searchParams }: { params: Promise<{ id: strin
                 </div>
               )}
             </section>
+          )}
+
+          {cliente.acepta_marketing && pushConfigurado() && (
+            <ActivarAvisos id={id} clavePublica={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!} />
           )}
 
           <section className="flex items-center gap-4">
