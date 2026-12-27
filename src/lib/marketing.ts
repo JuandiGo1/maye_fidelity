@@ -23,3 +23,14 @@ export async function destinatarios(audiencia: Audiencia) {
     return mc === m && dia === d;
   });
 }
+
+/** Dispositivos con avisos web activos de esos clientes. */
+export async function suscripcionesDe(customerIds: string[]) {
+  if (customerIds.length === 0) return [];
+  const { data, error } = await supabaseAdmin()
+    .from("push_subscriptions")
+    .select("id, customer_id, endpoint, p256dh, auth")
+    .in("customer_id", customerIds);
+  if (error) throw new Error(error.message);
+  return data ?? [];
+}
