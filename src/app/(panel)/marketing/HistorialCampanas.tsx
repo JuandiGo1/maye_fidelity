@@ -1,12 +1,14 @@
 const fechaHora = new Intl.DateTimeFormat("es-CO", { timeZone: "America/Bogota", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
 
 type Campana = {
-  id: string; created_at: string; titulo: string; mensaje: string; audiencia: "todos" | "cumpleanos_hoy"; notificar: boolean;
+  id: string; created_at: string; titulo: string; mensaje: string; audiencia: "todos" | "cumpleanos_hoy"; notificar: boolean; vence_at: string | null;
   destinatarios: number; enviados: number; sin_tarjeta: number; fallidos: number;
   staff_users: { nombre: string } | { nombre: string }[] | null;
 };
 
-export default function HistorialCampanas({ campanas }: { campanas: Campana[] }) {
+const fecha = new Intl.DateTimeFormat("es-CO", { timeZone: "America/Bogota", day: "numeric", month: "short" });
+
+export default function HistorialCampanas({ campanas, ahora }: { campanas: Campana[]; ahora: number }) {
   if (campanas.length === 0) return <p className="mt-2 text-charcoal/70">Todavía no has enviado mensajes.</p>;
   return (
     <ul className="mt-3 overflow-hidden rounded-3xl border border-beige bg-white">
@@ -19,6 +21,7 @@ export default function HistorialCampanas({ campanas }: { campanas: Campana[] })
             <p className="mt-1 text-sm text-charcoal/70">
               <time dateTime={c.created_at}>{fechaHora.format(new Date(c.created_at))}</time>
               {por ? ` · ${por}` : ""} · {c.audiencia === "todos" ? "Todos" : "Cumpleañeros"} · {c.notificar ? "Con notificación" : "Sin notificación"}
+              {c.vence_at && <> · {new Date(c.vence_at).getTime() < ahora ? "Venció" : "Vence"} el <time dateTime={c.vence_at}>{fecha.format(new Date(c.vence_at))}</time></>}
             </p>
             <p className="text-sm tabular-nums">
               <strong>{c.enviados}</strong> de {c.destinatarios} enviados

@@ -10,6 +10,7 @@ export default function EnviarMensaje({ conteos }: Props) {
   const [titulo, setTitulo] = useState("");
   const [mensaje, setMensaje] = useState("");
   const [audiencia, setAudiencia] = useState<"todos" | "cumpleanos_hoy">("todos");
+  const [vigencia, setVigencia] = useState("7");
   const [notificar, setNotificar] = useState(true);
   const [confirmar, setConfirmar] = useState(false);
   const fe = state?.fieldErrors ?? {};
@@ -52,6 +53,19 @@ export default function EnviarMensaje({ conteos }: Props) {
             ))}
           </div>
         </fieldset>
+
+        <label className="block sm:max-w-xs">
+          <span className="text-sm font-semibold">Vigencia</span>
+          <select name="vigencia" value={vigencia} onChange={(e) => { setVigencia(e.target.value); setConfirmar(false); }} className="field">
+            <option value="1">1 día</option>
+            <option value="3">3 días</option>
+            <option value="7">7 días</option>
+            <option value="15">15 días</option>
+            <option value="30">30 días</option>
+            <option value="0">Sin vencimiento</option>
+          </select>
+          <span className="mt-1 block text-xs text-charcoal/70">{vigencia === "0" ? "El mensaje se queda en la tarjeta hasta que lo quites." : "Pasado ese tiempo, el mensaje desaparece solo de la tarjeta."}</span>
+        </label>
 
         <label className="flex cursor-pointer gap-3 text-sm">
           <input name="notificar" type="checkbox" checked={notificar} onChange={(e) => setNotificar(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-tomato" />
