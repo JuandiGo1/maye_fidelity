@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { connection } from "next/server";
 import { ClienteCajaSkeleton } from "@/components/Skeleton";
 import Scanner from "./Scanner";
@@ -11,6 +12,8 @@ async function Inicial({ searchParams }: { searchParams: Promise<{ cliente?: str
   const inicial = cliente ? await buscarCliente(cliente) : null;
   return <Scanner key={cliente ?? "lector"} inicial={inicial} />;
 }
+
+export const metadata: Metadata = { title: "Caja" };
 
 export default function Caja({ searchParams }: { searchParams: Promise<{ cliente?: string }> }) {
   return (

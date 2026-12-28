@@ -56,7 +56,7 @@ export default function RegistroForm() {
         </div>
         <label className="flex cursor-pointer gap-3 text-sm">
           <input name="acepta_marketing" type="checkbox" defaultChecked={v.acepta_marketing === "on"} className={check} />
-          <span>Quiero recibir ofertas y mi saludo de cumpleaños.</span>
+          <span>Quiero recibir ofertas y mi saludo de cumpleaños en mi tarjeta y como avisos en el celular.</span>
         </label>
       </div>
 

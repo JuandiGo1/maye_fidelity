@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { z } from "zod";
@@ -54,6 +55,8 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
     </div>
   );
 }
+
+export const metadata: Metadata = { title: "Ficha del cliente" };
 
 export default function Cliente(props: { params: Promise<{ id: string }> }) {
   return (

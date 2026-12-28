@@ -12,7 +12,7 @@ export default function AccionesAdmin({ id, nombre, sellos }: { id: string; nomb
 
   return (
     <section aria-labelledby="admin" className="space-y-4 rounded-3xl border-2 border-tomato/40 bg-white p-4">
-      <h3 id="admin" className="font-display text-lg font-semibold">Acciones de administrador</h3>
+      <h2 id="admin" className="font-display text-lg font-semibold">Acciones de administrador</h2>
 
       <form action={async (fd) => { await quitarAction(fd); setConfirmarQuitar(false); }} className="space-y-3" noValidate>
         <input type="hidden" name="id" value={id} />

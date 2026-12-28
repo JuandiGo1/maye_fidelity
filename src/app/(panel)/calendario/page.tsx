@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import LinkCargando from "@/components/LinkCargando";
 import { CalendarioSkeleton } from "@/components/Skeleton";
@@ -114,6 +115,8 @@ async function Mes({ searchParams }: { searchParams: Promise<{ m?: string }> }) 
     </>
   );
 }
+
+export const metadata: Metadata = { title: "Calendario" };
 
 export default function Calendario({ searchParams }: { searchParams: Promise<{ m?: string }> }) {
   return (

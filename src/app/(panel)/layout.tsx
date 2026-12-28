@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import Image from "next/image";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
@@ -55,6 +56,8 @@ async function Panel({ children }: { children: React.ReactNode }) {
     </div>
   );
 }
+
+export const metadata: Metadata = { robots: { index: false, follow: false } }; // el panel del personal no debe aparecer en buscadores
 
 export default function PanelLayout({ children }: { children: React.ReactNode }) {
   return (

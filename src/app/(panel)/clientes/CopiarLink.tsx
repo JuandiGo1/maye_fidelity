@@ -38,7 +38,7 @@ export default function CopiarLink({ id, nombre, celular, compacto = false }: { 
   }
   return (
     <section aria-label="Link de la tarjeta" className="rounded-3xl border border-beige bg-white p-4">
-      <h3 className="font-display text-lg font-semibold">Link de la tarjeta</h3>
+      <h2 className="font-display text-lg font-semibold">Link de la tarjeta</h2>
       <p className="mt-1 text-sm text-charcoal/70">Compártelo con el cliente para que recupere su tarjeta.</p>
       <div className="mt-3 flex flex-wrap gap-2" aria-live="polite">
         <button type="button" onClick={copiar} className={`${base} bg-cheese px-4 py-2`}>

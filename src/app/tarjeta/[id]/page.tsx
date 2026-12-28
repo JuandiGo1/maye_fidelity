@@ -12,6 +12,8 @@ import { pushConfigurado } from "@/lib/push";
 import ActivarAvisos from "./ActivarAvisos";
 
 export const metadata: Metadata = {
+  title: "Tu tarjeta",
+  robots: { index: false, follow: false }, // la tarjeta es personal: no se indexa
   icons: { apple: "/brand/icono-apple.png" },
   appleWebApp: { capable: true, title: "Club Maye", statusBarStyle: "default" },
 };

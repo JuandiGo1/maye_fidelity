@@ -15,7 +15,7 @@ export default function EditarCliente({ cliente }: { cliente: Cliente }) {
 
   return (
     <form action={action} key={state ? JSON.stringify(state.values) : "inicial"} noValidate className="grid gap-4 rounded-3xl border border-beige bg-white p-4 sm:grid-cols-2">
-      <h3 className="font-display text-lg font-semibold sm:col-span-2">Datos del cliente</h3>
+      <h2 className="font-display text-lg font-semibold sm:col-span-2">Datos del cliente</h2>
       <input type="hidden" name="id" value={cliente.id} />
       <label className="block">
         <span className="text-sm font-semibold">Nombre</span>

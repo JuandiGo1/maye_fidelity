@@ -7,7 +7,7 @@ const fechaHora = new Intl.DateTimeFormat("es-CO", {
 export default function Historial({ eventos }: { eventos: Evento[] }) {
   return (
     <section aria-labelledby="historial" className="rounded-3xl border border-beige bg-white p-4">
-      <h3 id="historial" className="font-display text-lg font-semibold">Historial</h3>
+      <h2 id="historial" className="font-display text-lg font-semibold">Historial</h2>
       {eventos.length === 0 ? (
         <p className="mt-2 text-sm text-charcoal/70">Aún no hay movimientos.</p>
       ) : (

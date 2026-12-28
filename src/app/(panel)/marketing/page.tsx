@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { getStaff } from "@/lib/staff";
@@ -42,6 +43,8 @@ async function Contenido() {
     </>
   );
 }
+
+export const metadata: Metadata = { title: "Marketing" };
 
 export default function Marketing() {
   return (
