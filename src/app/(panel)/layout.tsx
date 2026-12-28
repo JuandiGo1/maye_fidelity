@@ -9,6 +9,7 @@ import { PanelSkeleton } from "@/components/Skeleton";
 import NavLinks, { type Seccion } from "./NavLinks";
 
 const SECCIONES: (Seccion & { roles: ("cajero" | "admin")[] })[] = [
+  { href: "/inicio", etiqueta: "Inicio", icono: "inicio", roles: ["cajero", "admin"] },
   { href: "/caja", etiqueta: "Caja", icono: "caja", roles: ["cajero", "admin"] },
   { href: "/clientes", etiqueta: "Clientes", icono: "clientes", roles: ["cajero", "admin"] },
   { href: "/calendario", etiqueta: "Calendario", icono: "calendario", roles: ["cajero", "admin"] },

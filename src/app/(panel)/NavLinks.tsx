@@ -3,9 +3,10 @@
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 
-export type Seccion = { href: string; etiqueta: string; icono: "caja" | "clientes" | "calendario" | "marketing" };
+export type Seccion = { href: string; etiqueta: string; icono: "inicio" | "caja" | "clientes" | "calendario" | "marketing" };
 
 const ICONOS: Record<Seccion["icono"], React.ReactNode> = {
+  inicio: <><path d="M4 11.5 12 5l8 6.5" /><path d="M6 10.5V19a1 1 0 0 0 1 1h3.5v-5h3v5H17a1 1 0 0 0 1-1v-8.5" /></>,
   caja: <><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2" /><path d="M7 12h10" /></>,
   clientes: <><circle cx="9" cy="8" r="3.2" /><path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5" /><circle cx="17.5" cy="9" r="2.4" /><path d="M16.5 14.3c2.6-.3 4.4 1.2 4.9 4.2" /></>,
   calendario: <><rect x="4" y="5" width="16" height="15" rx="2.5" /><path d="M4 10h16M9 3v4M15 3v4" /></>,

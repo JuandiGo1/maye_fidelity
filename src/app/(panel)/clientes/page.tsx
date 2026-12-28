@@ -1,14 +1,16 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import Form from "next/form";
+import { redirect } from "next/navigation";
 import LinkCargando from "@/components/LinkCargando";
 import { ListaClientesSkeleton } from "@/components/Skeleton";
-import BotonBuscar from "./BotonBuscar";
+import FiltrosClientes from "./FiltrosClientes";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import CopiarLink from "./CopiarLink";
 
-const POR_PAGINA = 25;
+const POR_PAGINA = 20;
+const ORDENES = ["nombre_asc", "nombre_desc", "sellos_desc", "sellos_asc"] as const;
+type Orden = (typeof ORDENES)[number];
 const cumple = new Intl.DateTimeFormat("es-CO", { timeZone: "UTC", day: "numeric", month: "long" });
 
 type Fila = {
@@ -17,30 +19,44 @@ type Fila = {
 };
 const sellosDe = (c: Fila["cards"]) => (Array.isArray(c) ? c[0]?.sellos : c?.sellos) ?? 0;
 
-async function Lista({ searchParams }: { searchParams: Promise<{ q?: string; p?: string }> }) {
-  const { q = "", p = "1" } = await searchParams;
+async function Lista({ searchParams }: { searchParams: Promise<{ q?: string; p?: string; o?: string }> }) {
+  const { q = "", p = "1", o = "nombre_asc" } = await searchParams;
+  const orden: Orden = (ORDENES as readonly string[]).includes(o) ? (o as Orden) : "nombre_asc";
   const pagina = Math.max(1, parseInt(p, 10) || 1);
   // Quita los caracteres que rompen el filtro de PostgREST
   const termino = q.replace(/[,()%*\\"']/g, " ").trim().slice(0, 60);
 
-  let consulta = supabaseAdmin()
+  const sb = supabaseAdmin();
+  const buscar = `nombre.ilike.%${termino}%,celular.ilike.%${termino}%,email.ilike.%${termino}%`;
+  const enlace = (n: number) => `/clientes?${new URLSearchParams({ ...(termino ? { q: termino } : {}), ...(orden !== "nombre_asc" ? { o: orden } : {}), p: String(n) })}`;
+
+  // Primero se cuenta, para no pedir una página que no existe
+  let conteo = sb.from("customers").select("id", { count: "exact", head: true });
+  if (termino) conteo = conteo.or(buscar);
+  const { count } = await conteo;
+  const total = count ?? 0;
+  const paginas = Math.max(1, Math.ceil(total / POR_PAGINA));
+  if (pagina > paginas) redirect(enlace(paginas)); // página fuera de rango: va a la última
+
+  let consulta = sb
     .from("customers")
-    .select("id, nombre, celular, email, fecha_nacimiento, cards(sellos)", { count: "exact" })
-    .order("nombre", { ascending: true })
+    .select("id, nombre, celular, email, fecha_nacimiento, cards(sellos)")
     .range((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA - 1);
-  if (termino) consulta = consulta.or(`nombre.ilike.%${termino}%,celular.ilike.%${termino}%,email.ilike.%${termino}%`);
-  const { data, count, error } = await consulta;
+  // Por sellos: se ordena por el contador de la tarjeta y, a igualdad, por nombre
+  consulta = orden.startsWith("sellos")
+    ? consulta.order("cards(sellos)", { ascending: orden === "sellos_asc" }).order("nombre", { ascending: true })
+    : consulta.order("nombre", { ascending: orden === "nombre_asc" });
+  if (termino) consulta = consulta.or(buscar);
+  const { data, error } = await consulta;
   if (error) console.error("clientes:", error.message);
 
   const filas = (data ?? []) as unknown as Fila[];
-  const total = count ?? 0;
-  const paginas = Math.max(1, Math.ceil(total / POR_PAGINA));
-  const enlace = (n: number) => `/clientes?${new URLSearchParams({ ...(termino ? { q: termino } : {}), p: String(n) })}`;
+  const desde = (pagina - 1) * POR_PAGINA + 1;
 
   return (
     <>
       <p className="mt-3 text-sm text-charcoal/70" aria-live="polite">
-        {total === 0 ? (termino ? `Sin resultados para “${termino}”.` : "Aún no hay clientes registrados.") : `${total} ${total === 1 ? "cliente" : "clientes"}${termino ? ` para “${termino}”` : ""}`}
+        {total === 0 ? (termino ? `Sin resultados para “${termino}”.` : "Aún no hay clientes registrados.") : `${total} ${total === 1 ? "cliente" : "clientes"}${termino ? ` para “${termino}”` : ""}${paginas > 1 ? ` · mostrando ${desde}–${desde + filas.length - 1}` : ""}`}
       </p>
 
       {filas.length > 0 && (
@@ -81,17 +97,13 @@ async function Lista({ searchParams }: { searchParams: Promise<{ q?: string; p?:
 
 export const metadata: Metadata = { title: "Clientes" };
 
-export default function Clientes({ searchParams }: { searchParams: Promise<{ q?: string; p?: string }> }) {
+export default function Clientes({ searchParams }: { searchParams: Promise<{ q?: string; p?: string; o?: string }> }) {
   return (
     <div className="mx-auto max-w-5xl p-4 md:p-8">
       <h1 className="text-2xl font-bold md:text-3xl">Clientes</h1>
-      <Form action="/clientes" role="search" className="mt-4 flex gap-2">
-        <label className="min-w-0 flex-1">
-          <span className="sr-only">Buscar por nombre, celular o correo</span>
-          <input name="q" type="search" placeholder="Buscar por nombre, celular o correo…" autoComplete="off" spellCheck={false} className="field mt-0" />
-        </label>
-        <BotonBuscar />
-      </Form>
+      <Suspense fallback={<div className="mt-4 h-12 skeleton" aria-hidden="true" />}>
+        <FiltrosClientes />
+      </Suspense>
       <Suspense fallback={<ListaClientesSkeleton />}>
         <Lista searchParams={searchParams} />
       </Suspense>

@@ -108,3 +108,18 @@ export function PanelSkeleton() {
     </div>
   );
 }
+
+export function InicioSkeleton() {
+  return (
+    <Cargando etiqueta="Cargando inicio…">
+      <div className="mt-4 space-y-6">
+        <Bloque className="h-72 !rounded-3xl" />
+        <div className="grid gap-6 md:grid-cols-2">
+          <Bloque className="h-64 !rounded-3xl" />
+          <Bloque className="h-64 !rounded-3xl" />
+        </div>
+        <Bloque className="h-72 !rounded-3xl" />
+      </div>
+    </Cargando>
+  );
+}
