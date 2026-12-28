@@ -204,3 +204,26 @@ export async function desactivarTarjeta(customerId: string) {
     console.error("Wallet desactivar:", err instanceof Error ? err.message : err);
   }
 }
+
+/**
+ * Pregunta a Google qué tarjetas ya están guardadas en algún Wallet (campo `hasUsers`) y lo anota
+ * en cada cliente. Google no avisa cuando alguien guarda, por eso se consulta.
+ */
+export async function sincronizarWallet(): Promise<{ revisados: number; guardadas: number }> {
+  const { issuer } = cfg();
+  const sb = supabaseAdmin();
+  const { data } = await sb.from("customers").select("id");
+  const ids = (data ?? []).map((c) => c.id);
+  let revisados = 0, guardadas = 0;
+  for (let i = 0; i < ids.length; i += 5) {
+    await Promise.all(ids.slice(i, i + 5).map(async (id) => {
+      const r = await call("GET", `loyaltyObject/${issuer}.${id}`);
+      if (!r.ok && r.status !== 404) return; // error de Google: se deja como estaba
+      const guardada = r.ok && r.json.hasUsers === true;
+      await sb.from("customers").update({ wallet_guardada: guardada, wallet_verificada_at: new Date().toISOString() }).eq("id", id);
+      revisados++;
+      if (guardada) guardadas++;
+    }));
+  }
+  return { revisados, guardadas };
+}

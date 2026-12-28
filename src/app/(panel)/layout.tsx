@@ -1,12 +1,15 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import Image from "next/image";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { getStaff } from "@/lib/staff";
 import { logout } from "../login/actions";
+import { PanelSkeleton } from "@/components/Skeleton";
 import NavLinks, { type Seccion } from "./NavLinks";
 
 const SECCIONES: (Seccion & { roles: ("cajero" | "admin")[] })[] = [
+  { href: "/inicio", etiqueta: "Inicio", icono: "inicio", roles: ["cajero", "admin"] },
   { href: "/caja", etiqueta: "Caja", icono: "caja", roles: ["cajero", "admin"] },
   { href: "/clientes", etiqueta: "Clientes", icono: "clientes", roles: ["cajero", "admin"] },
   { href: "/calendario", etiqueta: "Calendario", icono: "calendario", roles: ["cajero", "admin"] },
@@ -55,9 +58,11 @@ async function Panel({ children }: { children: React.ReactNode }) {
   );
 }
 
+export const metadata: Metadata = { robots: { index: false, follow: false } }; // el panel del personal no debe aparecer en buscadores
+
 export default function PanelLayout({ children }: { children: React.ReactNode }) {
   return (
-    <Suspense fallback={<p className="p-6 text-center font-display text-lg">Cargando…</p>}>
+    <Suspense fallback={<PanelSkeleton />}>
       <Panel>{children}</Panel>
     </Suspense>
   );

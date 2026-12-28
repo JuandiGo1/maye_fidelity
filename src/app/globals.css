@@ -62,3 +62,17 @@ h1, h2, h3 { text-wrap: balance; }
 
 /* Se oculta cuando la tarjeta ya está instalada y se abre como app */
 @media (display-mode: standalone) { .solo-navegador { display: none; } }
+
+/* Indicador de carga dentro de botones */
+.spinner {
+  display: inline-block; width: 1em; height: 1em; margin-right: 0.5em; vertical-align: -0.12em;
+  border-radius: 9999px; border: 2px solid currentColor; border-right-color: transparent;
+  animation: girar 0.7s linear infinite;
+}
+@keyframes girar { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2s; } }
+
+/* Esqueletos de carga */
+.skeleton { background: var(--beige); border-radius: 0.75rem; animation: pulso 1.4s ease-in-out infinite; }
+@keyframes pulso { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; opacity: 0.75; } }

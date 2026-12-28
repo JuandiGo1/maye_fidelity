@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { getStaff } from "@/lib/staff";
@@ -6,6 +7,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { destinatarios, suscripcionesDe } from "@/lib/marketing";
 import { pushConfigurado } from "@/lib/push";
 import { walletConfigurado } from "@/lib/wallet";
+import { MarketingSkeleton } from "@/components/Skeleton";
 import Historial from "./HistorialCampanas";
 import EnviarMensaje from "./EnviarMensaje";
 
@@ -42,12 +44,14 @@ async function Contenido() {
   );
 }
 
+export const metadata: Metadata = { title: "Marketing" };
+
 export default function Marketing() {
   return (
     <div className="mx-auto max-w-5xl p-4 md:p-8">
       <h1 className="text-2xl font-bold md:text-3xl">Marketing</h1>
       <p className="mt-1 text-charcoal/70">Envía ofertas a la tarjeta de Wallet o como aviso en el celular de los clientes que aceptaron recibirlas.</p>
-      <Suspense fallback={<p className="mt-4 font-display">Cargando…</p>}>
+      <Suspense fallback={<MarketingSkeleton />}>
         <Contenido />
       </Suspense>
     </div>

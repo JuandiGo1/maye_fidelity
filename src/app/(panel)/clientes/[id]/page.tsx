@@ -1,10 +1,12 @@
 import { Suspense } from "react";
-import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { z } from "zod";
 import { getStaff } from "@/lib/staff";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { FichaSkeleton } from "@/components/Skeleton";
+import LinkCargando from "@/components/LinkCargando";
 import { codigoTarjeta, historialCliente } from "@/lib/clientes";
 import CardStamps from "@/components/CardStamps";
 import Historial from "@/components/Historial";
@@ -32,7 +34,7 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <div className="mx-auto max-w-5xl p-4 md:p-8">
-      <Link href="/clientes" className="text-sm font-semibold underline">← Clientes</Link>
+      <LinkCargando href="/clientes" className="text-sm font-semibold underline">← Clientes</LinkCargando>
       <h1 className="mt-2 text-2xl font-bold md:text-3xl">{c.nombre}</h1>
       <p className="text-charcoal/70">
         <span translate="no" className="tabular-nums">{codigoTarjeta(c.id)}</span> · Registrado el {fecha.format(new Date(c.created_at))}
@@ -54,9 +56,11 @@ async function Ficha({ params }: { params: Promise<{ id: string }> }) {
   );
 }
 
+export const metadata: Metadata = { title: "Ficha del cliente" };
+
 export default function Cliente(props: { params: Promise<{ id: string }> }) {
   return (
-    <Suspense fallback={<p className="p-6 text-center font-display text-lg">Cargando cliente…</p>}>
+    <Suspense fallback={<div className="mx-auto max-w-5xl p-4 md:p-8"><FichaSkeleton /></div>}>
       <Ficha {...props} />
     </Suspense>
   );

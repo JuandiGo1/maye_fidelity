@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import Spinner from "@/components/Spinner";
 import { enviarCampana, type EnvioState } from "./actions";
 
 type Props = {
@@ -106,7 +107,7 @@ export default function EnviarMensaje({ conteos, web }: Props) {
                 Se enviará {canalWallet ? `a ${cantidad} ${cantidad === 1 ? "tarjeta" : "tarjetas"} de Wallet${notificar ? " con notificación" : " sin notificación"}` : ""}{canalWallet && canalWeb ? " y " : ""}{canalWeb ? `por avisos web a ${alcanceWeb} ${alcanceWeb === 1 ? "cliente" : "clientes"}` : ""}. No se puede deshacer.
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
-                <button disabled={pending} className="btn btn-primary !w-auto px-6">{pending ? "Enviando…" : "Confirmar y enviar"}</button>
+                <button disabled={pending} className="btn btn-primary !w-auto px-6">{pending && <Spinner />}{pending ? "Enviando…" : "Confirmar y enviar"}</button>
                 <button type="button" disabled={pending} onClick={() => setConfirmar(false)} className="btn btn-tertiary !w-auto px-6">Cancelar</button>
               </div>
             </div>

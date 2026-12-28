@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef } from "react";
+import Spinner from "@/components/Spinner";
 import { registrar, type RegistroState } from "./actions";
 
 const check = "mt-0.5 h-5 w-5 shrink-0 accent-tomato";
@@ -55,13 +56,13 @@ export default function RegistroForm() {
         </div>
         <label className="flex cursor-pointer gap-3 text-sm">
           <input name="acepta_marketing" type="checkbox" defaultChecked={v.acepta_marketing === "on"} className={check} />
-          <span>Quiero recibir ofertas y mi saludo de cumpleaños.</span>
+          <span>Quiero recibir ofertas y mi saludo de cumpleaños en mi tarjeta y como avisos en el celular.</span>
         </label>
       </div>
 
       <div className="md:col-span-2" aria-live="polite">
         {state?.error && <p role="alert" className="mb-4 rounded-2xl bg-tomato/10 p-3 text-sm font-semibold text-tomato">{state.error}</p>}
-        <button disabled={pending} className="btn btn-primary">{pending ? "Registrando…" : "Crear mi tarjeta"}</button>
+        <button disabled={pending} className="btn btn-primary">{pending && <Spinner />}{pending ? "Registrando…" : "Crear mi tarjeta"}</button>
       </div>
     </form>
   );

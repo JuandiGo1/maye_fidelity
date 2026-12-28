@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import Spinner from "@/components/Spinner";
 import { eliminarCliente, quitarSellos, type AdminState } from "./actions-admin";
 
 export default function AccionesAdmin({ id, nombre, sellos }: { id: string; nombre: string; sellos: number }) {
@@ -11,7 +12,7 @@ export default function AccionesAdmin({ id, nombre, sellos }: { id: string; nomb
 
   return (
     <section aria-labelledby="admin" className="space-y-4 rounded-3xl border-2 border-tomato/40 bg-white p-4">
-      <h3 id="admin" className="font-display text-lg font-semibold">Acciones de administrador</h3>
+      <h2 id="admin" className="font-display text-lg font-semibold">Acciones de administrador</h2>
 
       <form action={async (fd) => { await quitarAction(fd); setConfirmarQuitar(false); }} className="space-y-3" noValidate>
         <input type="hidden" name="id" value={id} />
@@ -37,7 +38,7 @@ export default function AccionesAdmin({ id, nombre, sellos }: { id: string; nomb
               <div className="rounded-2xl border-2 border-charcoal p-3">
                 <p className="font-semibold">¿Seguro? Los sellos quitados no se pueden devolver, solo volver a sumar.</p>
                 <div className="mt-3 flex flex-wrap gap-2">
-                  <button disabled={quitando} className="btn btn-primary !w-auto px-6">{quitando ? "Quitando…" : "Sí, quitar"}</button>
+                  <button disabled={quitando} className="btn btn-primary !w-auto px-6">{quitando && <Spinner />}{quitando ? "Quitando…" : "Sí, quitar"}</button>
                   <button type="button" onClick={() => setConfirmarQuitar(false)} className="btn btn-tertiary !w-auto px-6">Cancelar</button>
                 </div>
               </div>
@@ -63,7 +64,7 @@ export default function AccionesAdmin({ id, nombre, sellos }: { id: string; nomb
           <input name="confirmacion" value={texto} onChange={(e) => setTexto(e.target.value)} autoComplete="off" spellCheck={false} className="field" />
         </label>
         <button disabled={eliminando || texto.trim().toUpperCase() !== "ELIMINAR"} className="btn !w-auto bg-tomato px-6 text-white disabled:opacity-50">
-          {eliminando ? "Eliminando…" : "Eliminar cliente"}
+          {eliminando && <Spinner />}{eliminando ? "Eliminando…" : "Eliminar cliente"}
         </button>
         <div aria-live="polite">
           {elim?.error && <p role="alert" className="rounded-2xl bg-tomato/10 p-3 text-sm font-semibold text-tomato">{elim.error}</p>}
