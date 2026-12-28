@@ -1,5 +1,9 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import Form from "next/form";
+import LinkCargando from "@/components/LinkCargando";
+import { ListaClientesSkeleton } from "@/components/Skeleton";
+import BotonBuscar from "./BotonBuscar";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import CopiarLink from "./CopiarLink";
 
@@ -65,9 +69,9 @@ async function Lista({ searchParams }: { searchParams: Promise<{ q?: string; p?:
 
       {paginas > 1 && (
         <nav aria-label="Páginas" className="mt-4 flex items-center justify-between gap-3">
-          {pagina > 1 ? <Link href={enlace(pagina - 1)} className="btn btn-tertiary !w-auto px-5">Anterior</Link> : <span />}
+          {pagina > 1 ? <LinkCargando href={enlace(pagina - 1)} className="btn btn-tertiary !w-auto px-5">Anterior</LinkCargando> : <span />}
           <span className="text-sm tabular-nums text-charcoal/70">Página {pagina} de {paginas}</span>
-          {pagina < paginas ? <Link href={enlace(pagina + 1)} className="btn btn-tertiary !w-auto px-5">Siguiente</Link> : <span />}
+          {pagina < paginas ? <LinkCargando href={enlace(pagina + 1)} className="btn btn-tertiary !w-auto px-5">Siguiente</LinkCargando> : <span />}
         </nav>
       )}
     </>
@@ -78,14 +82,14 @@ export default function Clientes({ searchParams }: { searchParams: Promise<{ q?:
   return (
     <div className="mx-auto max-w-5xl p-4 md:p-8">
       <h1 className="text-2xl font-bold md:text-3xl">Clientes</h1>
-      <form action="/clientes" role="search" className="mt-4 flex gap-2">
+      <Form action="/clientes" role="search" className="mt-4 flex gap-2">
         <label className="min-w-0 flex-1">
           <span className="sr-only">Buscar por nombre, celular o correo</span>
           <input name="q" type="search" placeholder="Buscar por nombre, celular o correo…" autoComplete="off" spellCheck={false} className="field mt-0" />
         </label>
-        <button className="btn btn-secondary !w-auto px-6">Buscar</button>
-      </form>
-      <Suspense fallback={<p className="mt-4 font-display">Cargando clientes…</p>}>
+        <BotonBuscar />
+      </Form>
+      <Suspense fallback={<ListaClientesSkeleton />}>
         <Lista searchParams={searchParams} />
       </Suspense>
     </div>

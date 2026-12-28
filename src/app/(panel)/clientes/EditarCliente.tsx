@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import Spinner from "@/components/Spinner";
 import { editarCliente, type EdicionState } from "./actions";
 
 type Cliente = { id: string; nombre: string; celular: string; email: string | null; fecha_nacimiento: string; acepta_marketing: boolean };
@@ -51,7 +52,7 @@ export default function EditarCliente({ cliente }: { cliente: Cliente }) {
       <div className="space-y-3 sm:col-span-2" aria-live="polite">
         {state?.error && <p role="alert" className="rounded-2xl bg-tomato/10 p-3 text-sm font-semibold text-tomato">{state.error}</p>}
         {state?.ok && <p role="status" className="rounded-2xl bg-cheese p-3 text-sm font-semibold">{state.aviso}</p>}
-        <button disabled={pending} className="btn btn-primary">{pending ? "Guardando…" : "Guardar cambios"}</button>
+        <button disabled={pending} className="btn btn-primary">{pending && <Spinner />}{pending ? "Guardando…" : "Guardar cambios"}</button>
       </div>
     </form>
   );

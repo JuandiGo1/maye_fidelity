@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { getStaff } from "@/lib/staff";
 import { logout } from "../login/actions";
+import { PanelSkeleton } from "@/components/Skeleton";
 import NavLinks, { type Seccion } from "./NavLinks";
 
 const SECCIONES: (Seccion & { roles: ("cajero" | "admin")[] })[] = [
@@ -57,7 +58,7 @@ async function Panel({ children }: { children: React.ReactNode }) {
 
 export default function PanelLayout({ children }: { children: React.ReactNode }) {
   return (
-    <Suspense fallback={<p className="p-6 text-center font-display text-lg">Cargando…</p>}>
+    <Suspense fallback={<PanelSkeleton />}>
       <Panel>{children}</Panel>
     </Suspense>
   );

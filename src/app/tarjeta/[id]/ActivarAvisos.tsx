@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Spinner from "@/components/Spinner";
 import { guardarSuscripcion, quitarSuscripcion } from "./actions";
 
 type Estado = "cargando" | "no-soportado" | "instalar" | "bloqueado" | "inactivo" | "activo";
@@ -75,13 +76,13 @@ export default function ActivarAvisos({ id, clavePublica }: { id: string; claveP
       {estado === "inactivo" && (
         <>
           <p className="mt-1 text-sm text-charcoal/75">Recibe nuestras ofertas y promociones como notificación en este celular.</p>
-          <button type="button" onClick={activar} disabled={trabajando} className="btn btn-primary mt-3">{trabajando ? "Activando…" : "Activar avisos de ofertas"}</button>
+          <button type="button" onClick={activar} disabled={trabajando} className="btn btn-primary mt-3">{trabajando && <Spinner />}{trabajando ? "Activando…" : "Activar avisos de ofertas"}</button>
         </>
       )}
       {estado === "activo" && (
         <>
           <p role="status" className="mt-1 text-sm font-semibold">Avisos activados en este dispositivo.</p>
-          <button type="button" onClick={desactivar} disabled={trabajando} className="btn btn-tertiary mt-3">{trabajando ? "Desactivando…" : "Desactivar avisos"}</button>
+          <button type="button" onClick={desactivar} disabled={trabajando} className="btn btn-tertiary mt-3">{trabajando && <Spinner />}{trabajando ? "Desactivando…" : "Desactivar avisos"}</button>
         </>
       )}
       {error && <p role="alert" className="mt-2 text-sm font-semibold text-tomato">{error}</p>}

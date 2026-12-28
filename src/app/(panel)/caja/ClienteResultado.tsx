@@ -3,6 +3,7 @@
 import CardStamps from "@/components/CardStamps";
 import { Art } from "@/components/Brand";
 import Historial from "@/components/Historial";
+import Spinner from "@/components/Spinner";
 import type { Resumen } from "./actions";
 
 type Cliente = Extract<Resumen, { ok: true }>;
@@ -35,7 +36,7 @@ export default function ClienteResultado({ cliente, aviso, ocupado, onSumar, onC
         </article>
 
         <button disabled={ocupado || completa} onClick={onSumar} className="btn btn-primary !py-4">
-          {ocupado ? "Procesando…" : completa ? "Tarjeta completa: canjea el premio" : "Sumar sello"}
+          {ocupado && <Spinner />}{ocupado ? "Procesando…" : completa ? "Tarjeta completa: canjea el premio" : "Sumar sello"}
         </button>
 
         {cliente.premios.map((p) => (

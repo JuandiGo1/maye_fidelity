@@ -1,14 +1,17 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { Html5Qrcode } from "html5-qrcode";
+import Spinner from "@/components/Spinner";
 import { buscarCliente, sumarSello, canjear, type Resumen } from "./actions";
 import ClienteResultado from "./ClienteResultado";
 
 type Estado = (Resumen & { aviso?: string }) | null;
 
-export default function Scanner() {
-  const [estado, setEstado] = useState<Estado>(null);
+export default function Scanner({ inicial = null }: { inicial?: Resumen | null }) {
+  const router = useRouter();
+  const [estado, setEstado] = useState<Estado>(inicial);
   const [pending, start] = useTransition();
   const [manual, setManual] = useState("");
 
@@ -38,7 +41,7 @@ export default function Scanner() {
           <form className="mt-4 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (manual) buscar(manual); }}>
             <input value={manual} onChange={(e) => setManual(e.target.value)} aria-label="Código del cliente" placeholder="O pega el código…"
               autoComplete="off" spellCheck={false} className="field mt-0 min-w-0 flex-1" />
-            <button disabled={pending} className="btn btn-secondary !w-auto px-5">Buscar cliente</button>
+            <button disabled={pending} className="btn btn-secondary !w-auto px-5">{pending && <Spinner />}{pending ? "Buscando…" : "Buscar cliente"}</button>
           </form>
         </div>
       )}
@@ -60,7 +63,7 @@ export default function Scanner() {
       )}
 
       {estado && (
-        <button onClick={() => setEstado(null)} className="btn btn-tertiary mx-auto mt-4 md:max-w-sm">Siguiente cliente</button>
+        <button onClick={() => { setEstado(null); if (inicial) router.replace("/caja"); }} className="btn btn-tertiary mx-auto mt-4 md:max-w-sm">Siguiente cliente</button>
       )}
     </div>
   );

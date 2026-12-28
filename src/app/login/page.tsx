@@ -3,6 +3,7 @@
 import { Suspense, useActionState } from "react";
 import { useSearchParams } from "next/navigation";
 import Image from "next/image";
+import Spinner from "@/components/Spinner";
 import { login } from "./actions";
 
 function Form() {
@@ -22,7 +23,7 @@ function Form() {
         </label>
         <div aria-live="polite">
           {error && <p role="alert" className="mb-4 rounded-2xl bg-tomato/10 p-3 text-sm font-semibold text-tomato">{error}</p>}
-          <button disabled={pending} className="btn btn-primary">{pending ? "Entrando…" : "Entrar"}</button>
+          <button disabled={pending} className="btn btn-primary">{pending && <Spinner />}{pending ? "Entrando…" : "Entrar"}</button>
         </div>
       </form>
     </main>

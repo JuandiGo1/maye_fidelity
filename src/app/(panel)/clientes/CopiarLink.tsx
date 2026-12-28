@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 
 // Link público de la tarjeta del cliente (sirve para recuperarla si la perdió).
 export default function CopiarLink({ id, nombre, celular, compacto = false }: { id: string; nombre: string; celular: string; compacto?: boolean }) {
@@ -44,7 +45,7 @@ export default function CopiarLink({ id, nombre, celular, compacto = false }: { 
           {estado === "copiado" ? "¡Link copiado!" : "Copiar link"}
         </button>
         <button type="button" onClick={whatsapp} className={`${base} bg-white px-4 py-2`}>Enviar por WhatsApp</button>
-        <a href={`/tarjeta/${id}`} target="_blank" rel="noopener" className={`${base} bg-white px-4 py-2`}>Abrir tarjeta</a>
+        <Link href={`/caja?cliente=${id}`} className={`${base} bg-white px-4 py-2`}>Abrir en caja</Link>
       </div>
     </section>
   );

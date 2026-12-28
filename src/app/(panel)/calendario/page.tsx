@@ -1,5 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import LinkCargando from "@/components/LinkCargando";
+import { CalendarioSkeleton } from "@/components/Skeleton";
 import { connection } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
@@ -51,12 +53,12 @@ async function Mes({ searchParams }: { searchParams: Promise<{ m?: string }> }) 
   return (
     <>
       <div className="mt-4 flex items-center justify-between gap-3">
-        <Link href={`/calendario?m=${mesVecino(anio, mes, -1)}`} aria-label="Mes anterior" className="btn btn-tertiary !w-auto px-4">‹</Link>
+        <LinkCargando href={`/calendario?m=${mesVecino(anio, mes, -1)}`} aria-label="Mes anterior" className="btn btn-tertiary !w-auto px-4">‹</LinkCargando>
         <h2 className="text-center font-display text-xl font-semibold text-balance first-letter:uppercase md:text-2xl">{titulo}</h2>
-        <Link href={`/calendario?m=${mesVecino(anio, mes, 1)}`} aria-label="Mes siguiente" className="btn btn-tertiary !w-auto px-4">›</Link>
+        <LinkCargando href={`/calendario?m=${mesVecino(anio, mes, 1)}`} aria-label="Mes siguiente" className="btn btn-tertiary !w-auto px-4">›</LinkCargando>
       </div>
       {valido !== hoy.slice(0, 7) && (
-        <p className="mt-2 text-center"><Link href="/calendario" className="text-sm underline">Volver a este mes</Link></p>
+        <p className="mt-2 text-center"><LinkCargando href="/calendario" className="text-sm underline">Volver a este mes</LinkCargando></p>
       )}
 
       <div className="mt-4 overflow-hidden rounded-3xl border border-beige bg-white">
@@ -118,7 +120,7 @@ export default function Calendario({ searchParams }: { searchParams: Promise<{ m
     <div className="mx-auto max-w-5xl p-4 md:p-8">
       <h1 className="text-2xl font-bold md:text-3xl">Calendario</h1>
       <p className="mt-1 text-charcoal/70">Cumpleaños de los clientes.</p>
-      <Suspense fallback={<p className="mt-4 font-display">Cargando calendario…</p>}>
+      <Suspense fallback={<CalendarioSkeleton />}>
         <Mes searchParams={searchParams} />
       </Suspense>
     </div>
