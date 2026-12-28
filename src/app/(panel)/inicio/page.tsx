@@ -32,10 +32,10 @@ async function Panelinicio() {
     <div className="mt-4 space-y-6">
       <section aria-labelledby="alcance" className="rounded-3xl border border-beige bg-white p-4 md:p-6">
         <h2 id="alcance" className="font-display text-xl font-semibold">Tus clientes</h2>
-        <p className="mt-1 text-sm text-charcoal/70"><strong className="tabular-nums text-charcoal">{d.registrados}</strong> {d.registrados === 1 ? "cliente registrado" : "clientes registrados"}</p>
         <div className="mt-4 grid grid-cols-2 gap-6 md:grid-cols-3">
-          <div className="col-span-2 flex justify-center md:col-span-1">
-            <Donut valor={d.registrados} total={d.registrados} etiqueta="Registrados" color="var(--tomato)" />
+          <div className="col-span-2 flex flex-col items-center justify-center text-center md:col-span-1">
+            <p className="font-display text-6xl font-bold leading-none tabular-nums text-tomato">{d.registrados}</p>
+            <p className="mt-2 font-display text-lg font-semibold">{d.registrados === 1 ? "Cliente registrado" : "Clientes registrados"}</p>
           </div>
           <Donut valor={d.conWallet} total={d.registrados} etiqueta="Con tarjeta en Wallet" color="var(--orange)" />
           <Donut valor={d.conAvisos} total={d.registrados} etiqueta="Con avisos activados" color="var(--charcoal)" />
